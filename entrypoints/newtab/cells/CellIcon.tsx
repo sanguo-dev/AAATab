@@ -1,5 +1,6 @@
 import { Show, createSignal, onSettled } from 'solid-js';
 
+import yangUrl from '@/assets/yang.png';
 import { parseWebUrl } from '@/lib/url';
 import type { IconSource, IconTransform } from '@/types/dashboard';
 
@@ -17,14 +18,41 @@ export interface CellIconProps {
     preview?: boolean;
 }
 
-/** 取不到图标、`upload` 未实现时的占位。 */
+/**
+ * 占位图。
+ *
+ * cell 拿不到任何图标时（地址解析不出站点、候选图标全部加载失败、
+ * 还没有图标来源、`upload` 未实现）统一显示 `assets/yang.png`。
+ *
+ * 图片走 `import`，由打包器写进产物并生成地址：不能再像以前那样拼
+ * `runtime.getURL('/yang.png')` —— 那种写法要求 `public/` 被原样拷进当前构建，
+ * 少拷一次（旧产物、别的浏览器目录）就只剩浏览器自带的裂图。
+ * 万一图片本身还是加载失败，就退到一个中性色块，不会再出现裂图。
+ */
 function IconPlaceholder(props: { size: number }) {
+    const [broken, setBroken] = createSignal(false);
+
     return (
-        <span
-            class="block rounded-lg border border-dashed border-foreground/20"
-            style={`width: ${props.size}px; height: ${props.size}px;`}
-            aria-hidden="true"
-        />
+        <Show
+            when={!broken()}
+            fallback={
+                <span
+                    class="block rounded-lg bg-foreground/10"
+                    style={`width: ${props.size}px; height: ${props.size}px;`}
+                    aria-hidden="true"
+                />
+            }
+        >
+            <img
+                src={yangUrl}
+                alt=""
+                class="block rounded-lg"
+                style={`width: ${props.size}px; height: ${props.size}px; object-fit: cover;`}
+                draggable={false}
+                onError={() => setBroken(true)}
+                aria-hidden="true"
+            />
+        </Show>
     );
 }
 
@@ -236,7 +264,7 @@ function FaviconImage(props: {
  * cell 图标的唯一渲染点：按来源分派。
  *
  * `favicon` 会解析站点图标（或直接用用户挑定的那张）；`solid` 可以带文字；
- * `upload` 还没做，仍然渲染占位。
+ * `upload` 还没做，仍然显示占位图。
  */
 export default function CellIcon(props: CellIconProps) {
     const size = () => props.size ?? 28;

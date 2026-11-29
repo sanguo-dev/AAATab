@@ -5,11 +5,12 @@ import {
     createSortable,
     type DragContextReturn,
 } from '@solid-primitives/drag-drop';
-import { For, Show, createSignal } from 'solid-js';
+import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
 import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
 import { isLinkCell } from '@/lib/dashboard/cell-kinds';
+import { cn } from '@/lib/utils';
 import { GRID_CELL_SIZE, type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 
@@ -130,9 +131,57 @@ interface SortableCellProps {
     onCommand: (command: CellMenuCommand) => void;
 }
 
+/** 图标在 cell 里的布局位置，单位 px，相对 cell 左上角。 */
+interface IconAnchor {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
 function SortableCell(props: SortableCellProps) {
     const sortable = createSortable(props.cell.id, props.cell);
+    let cellRef: HTMLDivElement | undefined;
     let swallowClick = false;
+
+    const [anchor, setAnchor] = createSignal<IconAnchor>();
+
+    /**
+     * 量 cell 里 `[data-cell-anchor]`（图标；时钟是时间文字）的位置。
+     *
+     * 用 offsetLeft/offsetTop 而不是 getBoundingClientRect：编辑态图标自己正在转，
+     * 包围盒会被撑大，量出来按钮就会偏；offset 只反映布局，不受 transform 影响。
+     */
+    const measureAnchor = () => {
+        const cell = cellRef;
+        if (!cell) return;
+
+        const icon = cell.querySelector<HTMLElement>('[data-cell-anchor]');
+        if (!icon) {
+            setAnchor(undefined);
+            return;
+        }
+
+        let left = icon.offsetLeft;
+        let top = icon.offsetTop;
+        let parent = icon.offsetParent as HTMLElement | null;
+        while (parent && parent !== cell) {
+            left += parent.offsetLeft;
+            top += parent.offsetTop;
+            parent = parent.offsetParent as HTMLElement | null;
+        }
+
+        setAnchor({ left, top, width: icon.offsetWidth, height: icon.offsetHeight });
+    };
+
+    // 首次渲染后量一次：此后图标槽位和 cell 都是定宽，位置不会自己变。
+    onSettled(measureAnchor);
+
+    // 进编辑态时再量一次：不在编辑态时改过标题 / 图标，布局可能已经变了。
+    createEffect(
+        () => props.editing,
+        () => measureAnchor(),
+    );
 
     const dragging = () => props.dragActive() && sortable.isDragging();
 
@@ -200,7 +249,15 @@ function SortableCell(props: SortableCellProps) {
     };
 
     return (
-        <div class="relative flex-none" style={style()}>
+        <div
+            ref={(element) => {
+                cellRef = element;
+            }}
+            class="relative flex-none"
+            style={style()}
+            /* 编辑态标记：CSS 靠它让图标一起摆（见 assets/app.css 的 cell-wiggle）。 */
+            data-cell-editing={props.editing ? '' : undefined}
+        >
             {/*
              * 拖拽监听器只挂在这个内层元素上（拖拽库用的是原生 pointerdown）。
              * 删除按钮是它的兄弟节点而不是子节点：Solid 的 pointerdown 是委托到
@@ -230,21 +287,71 @@ function SortableCell(props: SortableCellProps) {
                 </CellContextMenu>
             </div>
 
+            {/*
+             * 删除按钮贴在图标的右上角：覆盖层和图标一样大、正好压在图标上，
+             * 两者用同一套 cell-wiggle 关键帧绕各自中心转，所以按钮看起来是
+             * 跟着图标一起摆的。
+             *
+             * 拖拽时 cell 只剩图标、布局会变，按钮先藏起来；这里用 visibility
+             * 而不是卸载元素——卸载再挂回来会让动画从头开始，和图标错开相位。
+             */}
             <Show when={props.editing}>
-                <Button
-                    data-cell-delete
-                    variant="destructive"
-                    size="icon-xs"
-                    class="absolute left-4.5 top-4.5 z-40 rounded-full"
-                    aria-label="删除 cell"
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        props.onRemove();
-                    }}
+                <Show
+                    when={anchor()}
+                    fallback={
+                        <DeleteBadge
+                            class={cn(
+                                'absolute right-4.5 top-4.5 z-40',
+                                props.dragActive() && 'invisible',
+                            )}
+                            onRemove={props.onRemove}
+                        />
+                    }
                 >
-                    <Minus size={14} />
-                </Button>
+                    {(box) => (
+                        <div
+                            class={cn(
+                                'cell-wiggle pointer-events-none absolute z-40',
+                                props.dragActive() && 'invisible',
+                            )}
+                            style={`left: ${box().left}px; top: ${box().top}px; width: ${box().width}px; height: ${box().height}px;`}
+                        >
+                            <DeleteBadge
+                                class="pointer-events-auto absolute right-0 top-0 z-40 translate-x-1/2 -translate-y-1/2"
+                                onRemove={props.onRemove}
+                            />
+                        </div>
+                    )}
+                </Show>
             </Show>
         </div>
+    );
+}
+
+interface DeleteBadgeProps {
+    class?: string;
+    onRemove: () => void;
+}
+
+/** 编辑态的删除按钮：白色圆底、灰色减号。 */
+function DeleteBadge(props: DeleteBadgeProps) {
+    return (
+        <Button
+            data-cell-delete
+            variant="ghost"
+            size="icon-xs"
+            class={cn(
+                'size-5 rounded-full border-0 bg-white text-neutral-500 shadow-sm',
+                'hover:bg-white hover:text-neutral-700',
+                props.class,
+            )}
+            aria-label="删除 cell"
+            onClick={(event) => {
+                event.stopPropagation();
+                props.onRemove();
+            }}
+        >
+            <Minus size={12} stroke-width={2.5} />
+        </Button>
     );
 }

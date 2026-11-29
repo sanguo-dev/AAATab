@@ -57,7 +57,11 @@ export default function ClockWidget(_props: WidgetProps) {
     return (
         <section class="flex h-full w-full flex-col items-center justify-center overflow-hidden px-2 text-center">
             <Show when={settings().showClock}>
-                <p class="m-0 bg-linear-to-b from-white to-blue-200 bg-clip-text font-extralight leading-none tracking-tighter text-transparent tabular-nums text-[clamp(1.5rem,26cqmin,3.5rem)]">
+                {/* 时钟没有图标，编辑态就绕时间本身摆：data-cell-anchor 是删除按钮的锚点。 */}
+                <p
+                    data-cell-anchor
+                    class="m-0 bg-linear-to-b from-white to-blue-200 bg-clip-text font-extralight leading-none tracking-tighter text-transparent tabular-nums text-[clamp(1.5rem,26cqmin,3.5rem)]"
+                >
                     {formatTime(now())}
                 </p>
             </Show>

@@ -148,6 +148,34 @@
 }
 
 /*
+ * 编辑态：图标（时钟是时间文字）绕自己的中心左右摆，删除按钮跟着一起摆。
+ *
+ * 图标和按钮是两个元素（按钮不能放进拖拽区，否则 pointerdown 会被拖拽库
+ * 抢走），所以两边必须用同一套关键帧、同一个原点（元素中心）；覆盖层和图标
+ * 一样大，两个元素的中心就是同一个点，看起来就是一起摆的。
+ */
+@keyframes cell-wiggle {
+    from {
+        transform: rotate(-2.5deg);
+    }
+    to {
+        transform: rotate(2.5deg);
+    }
+}
+
+[data-cell-editing] [data-cell-anchor],
+.cell-wiggle {
+    animation: cell-wiggle 0.36s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-cell-editing] [data-cell-anchor],
+    .cell-wiggle {
+        animation: none;
+    }
+}
+
+/*
  * 细滚动条：抽屉里的图标墙这类内容区用。
  *
  * 标准属性（scrollbar-width / scrollbar-color）Chrome 121+ 和 Firefox 都认，

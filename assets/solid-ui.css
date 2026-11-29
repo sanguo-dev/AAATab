@@ -5,7 +5,11 @@
  */
 
 @import "tw-animate-css";
-@import "@fontsource-variable/geist";
+/*
+ * 这里原本还有 `@import "@fontsource-variable/geist";`。
+ * app.css 把 `--font-sans` 覆盖成了 Inter / 系统字体，Geist 永远用不上，
+ * 但它的 woff2 会被打进产物（约 76 KB），所以删掉；CLI 重新生成本文件后需要再删一次。
+ */
 
 @custom-variant dark (&:is(.dark *));
 
