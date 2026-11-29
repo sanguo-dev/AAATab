@@ -9,6 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { clampIconCrop, clampIconScale } from '@/lib/icon-transform';
 import {
     ICON_CROP_MIN,
     ICON_ROTATE_STEP,
@@ -50,19 +51,6 @@ const CORNERS: Corner[] = [
 
 const pct = (value: number) => `${value * 100}%`;
 
-const clampScale = (value: number) =>
-    Math.min(ICON_SCALE_MAX, Math.max(ICON_SCALE_MIN, Math.round(value * 100) / 100));
-
-const clampCrop = (crop: IconCrop): IconCrop => {
-    const size = Math.min(1, Math.max(ICON_CROP_MIN, crop.size));
-
-    return {
-        x: Math.min(1 - size, Math.max(0, crop.x)),
-        y: Math.min(1 - size, Math.max(0, crop.y)),
-        size,
-    };
-};
-
 /**
  * 图标剪裁对话框。
  *
@@ -90,13 +78,13 @@ export default function IconCropDialog(props: IconCropDialogProps) {
 
             setShownUrl(url);
             setRotate(props.value?.rotate ?? 0);
-            setScale(clampScale(props.value?.scale ?? 1));
-            setCrop(clampCrop(props.value?.crop ?? FULL_CROP));
+            setScale(clampIconScale(props.value?.scale ?? 1));
+            setCrop(clampIconCrop(props.value?.crop ?? FULL_CROP));
         },
     );
 
     const spin = () => setRotate((value) => (value + ICON_ROTATE_STEP) % 360);
-    const zoom = (delta: number) => setScale((value) => clampScale(value + delta));
+    const zoom = (delta: number) => setScale((value) => clampIconScale(value + delta));
 
     const reset = () => {
         setRotate(0);
@@ -206,7 +194,7 @@ export default function IconCropDialog(props: IconCropDialogProps) {
                 if (!open) props.onCancel();
             }}
         >
-            <DialogContent class="gap-6 p-6 sm:max-w-[26rem]">
+            <DialogContent class="gap-6 p-6 sm:max-w-104">
                 <DialogHeader>
                     <DialogTitle>图标剪裁</DialogTitle>
                     <DialogDescription class="sr-only">

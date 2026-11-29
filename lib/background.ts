@@ -2,7 +2,10 @@ import { storage } from 'wxt/utils/storage';
 
 import type { BackgroundSource, ResolvedBackground } from '@/types/background';
 
+import { createBlobUrl } from './blob';
+import { fetchWithTimeout } from './http';
 import { readUpload } from './uploads';
+import { parseWebUrl } from './url';
 
 /**
  * 背景解析：把设置里存的「来源」变成渲染层能直接用的颜色 / 图片地址。
@@ -42,39 +45,6 @@ const bingDaily = storage.defineItem<BingDailyCache | null>('local:bing-daily', 
     version: 1,
 });
 
-function blobUrl(blob: Blob): { url: string; dispose: () => void } {
-    const url = URL.createObjectURL(blob);
-    return { url, dispose: () => URL.revokeObjectURL(url) };
-}
-
-async function fetchWithTimeout(url: string): Promise<Response> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
-
-    try {
-        return await fetch(url, {
-            signal: controller.signal,
-            credentials: 'omit',
-            referrerPolicy: 'no-referrer',
-        });
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-/** 只接受 http(s) 地址：`javascript:` / `data:` 之类不能进 CSS。 */
-export function normalizeImageUrl(value: string): string | undefined {
-    const text = value.trim();
-    if (!text) return undefined;
-
-    try {
-        const url = new URL(text);
-        return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
-    } catch {
-        return undefined;
-    }
-}
-
 async function loadBingDaily(market: string | undefined): Promise<BingImage | undefined> {
     const cached = await bingDaily.getValue().catch(() => null);
     if (cached && Date.now() - cached.at < BING_TTL) return cached.image;
@@ -86,7 +56,10 @@ async function loadBingDaily(market: string | undefined): Promise<BingImage | un
         url.searchParams.set('n', '1');
         url.searchParams.set('mkt', market ?? BING_MARKET);
 
-        const response = await fetchWithTimeout(url.href);
+        const response = await fetchWithTimeout(url.href, FETCH_TIMEOUT, {
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const payload = (await response.json()) as { images?: BingImage[] };
@@ -122,9 +95,12 @@ async function cacheImage(remote: string): Promise<ResolvedBackground> {
     try {
         const cache = await caches.open(IMAGE_CACHE);
         const hit = await cache.match(remote);
-        if (hit) return blobUrl(await hit.blob());
+        if (hit) return createBlobUrl(await hit.blob());
 
-        const response = await fetchWithTimeout(remote);
+        const response = await fetchWithTimeout(remote, FETCH_TIMEOUT, {
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+        });
         if (!response.ok) return { url: remote };
 
         // 地址写错时可能返回一个 HTML 页面，别把错误页当图片存下来。
@@ -141,7 +117,7 @@ async function cacheImage(remote: string): Promise<ResolvedBackground> {
             .then(() => pruneImageCache(cache, remote))
             .catch(() => {});
 
-        return blobUrl(blob);
+        return createBlobUrl(blob);
     } catch {
         return { url: remote };
     }
@@ -178,8 +154,8 @@ export async function resolveBackground(source: BackgroundSource): Promise<Resol
         }
 
         case 'url': {
-            const remote = normalizeImageUrl(source.url);
-            return remote ? cacheImage(remote) : {};
+            const remote = parseWebUrl(source.url);
+            return remote ? cacheImage(remote.href) : {};
         }
     }
 }

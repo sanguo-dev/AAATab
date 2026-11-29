@@ -1,5 +1,5 @@
 import { LayoutGrid } from '@lucide/solid';
-import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal, onSettled } from 'solid-js';
 
 import {
     ContextMenu,
@@ -10,19 +10,19 @@ import {
 import {
     Drawer,
     DrawerContent,
-    DrawerDescription,
     DrawerHeader,
     DrawerTitle,
 } from '@/components/ui/drawer';
 import { SettingsProvider } from '@/lib/use-settings';
-import type { Cell } from '@/types/dashboard';
+import type { Cell, CellPatch } from '@/types/dashboard';
+import type { CatalogItem, CustomIconDraft } from '@/types/drawer';
+import type { GlobalMenuCommand } from '@/types/menu';
 
 import { createCellId } from './dashboard/ids';
-import { DashboardProvider, useDashboard, type CellPatch } from './dashboard/use-dashboard';
+import { DashboardProvider, useDashboard } from './dashboard/use-dashboard';
 import AddCellDrawer from './drawer/AddCellDrawer';
-import type { CatalogItem } from './drawer/catalog';
-import CustomIconPage, { type CustomIconDraft } from './drawer/CustomIconPage';
-import { GLOBAL_MENU, type GlobalMenuCommand } from './global-menu';
+import CustomIconPage from './drawer/CustomIconPage';
+import { GLOBAL_MENU } from './global-menu';
 import NewTabShell from './layout/NewTabShell';
 import PageGrid from './PageGrid';
 
@@ -121,9 +121,12 @@ function NewTabView() {
         return () => document.removeEventListener('pointerdown', onPointerDown, true);
     });
 
-    const pages = () => data().pages;
-    const index = () => Math.max(0, pages().findIndex((page) => page.id === data().activePageId));
-    const page = () => pages()[index()];
+    /** 页 / 页号 / 当前页都是同一份数据的派生值，包成 memo 免得每次访问都重新 find。 */
+    const pages = createMemo(() => data().pages);
+    const index = createMemo(() =>
+        Math.max(0, pages().findIndex((page) => page.id === data().activePageId)),
+    );
+    const page = createMemo(() => pages()[index()]);
 
     const changePage = (next: number) => {
         const target = pages()[next];
@@ -256,9 +259,6 @@ function NewTabView() {
                             </span>
                             <span>{drawerMode() === 'edit' ? '编辑图标' : '添加图标'}</span>
                         </DrawerTitle>
-                        <Show when={drawerMode() === 'add' && drawerCell()?.title}>
-                            <DrawerDescription>{drawerCell()!.title}</DrawerDescription>
-                        </Show>
                     </DrawerHeader>
 
                     <Show when={drawerMode() === 'add'}>

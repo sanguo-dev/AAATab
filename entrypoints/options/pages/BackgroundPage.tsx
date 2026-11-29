@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { normalizeImageUrl, resolveBackground } from '@/lib/background';
+import { resolveBackground } from '@/lib/background';
+import { errorMessage } from '@/lib/errors';
+import { BACKGROUND_COLORS } from '@/lib/palette';
+import { parseWebUrl } from '@/lib/url';
 import { useSettings } from '@/lib/use-settings';
 import { MAX_UPLOAD_BYTES, pruneUploads, saveUpload, validateUpload } from '@/lib/uploads';
 import { cn } from '@/lib/utils';
@@ -13,24 +16,8 @@ import type { BackgroundSource, ResolvedBackground } from '@/types/background';
 
 type SourceKind = BackgroundSource['kind'];
 
-/**
- * 预设色：前五个是主题里的深色，后面几个沿用图标页的强调色。
- * solid-ui 带 color-picker，但 `components/ui` 里没有对应源码组件，先按约定给一排预设色。
- */
-const PALETTE = [
-    '#060810',
-    '#0b1119',
-    '#101722',
-    '#172436',
-    '#1e293b',
-    '#4f8cff',
-    '#22c55e',
-    '#f59e0b',
-    '#ef4444',
-    '#a855f7',
-    '#06b6d4',
-    '#ec4899',
-] as const;
+/** 预设色 = 主题里的深色 + 图标页那组强调色。 */
+const PALETTE = BACKGROUND_COLORS;
 
 const TABS: { value: SourceKind; label: string }[] = [
     { value: 'default', label: '默认' },
@@ -39,11 +26,6 @@ const TABS: { value: SourceKind; label: string }[] = [
     { value: 'url', label: '地址' },
     { value: 'upload', label: '上传' },
 ];
-
-function errorMessage(cause: unknown, fallback: string): string {
-    if (cause instanceof Error && cause.message) return cause.message;
-    return fallback;
-}
 
 export default function BackgroundPage() {
     const { settings, update } = useSettings();
@@ -64,8 +46,7 @@ export default function BackgroundPage() {
     let lastSource: BackgroundSource | undefined;
     const [settled, setSettled] = createSignal(false);
 
-    const refresh = () => {
-        const source = settings().background;
+    const refresh = (source: BackgroundSource) => {
         if (source === lastSource) return;
         lastSource = source;
 
@@ -91,21 +72,20 @@ export default function BackgroundPage() {
     };
 
     onSettled(() => {
-        refresh();
+        refresh(settings().background);
         return () => disposePreview?.();
     });
 
-    createEffect(
-        () => settings().background,
-        () => refresh(),
-    );
-
-    // 设置是异步读回来的：加载完成（或别处改了背景）之后把页签和地址框对齐。
+    /**
+     * 设置是异步读回来的。这个 effect 同时负责两件事：把页签 / 地址框对齐到
+     * 当前来源，以及重新解析预览图——两个 effect 各订阅一次只会多跑一遍。
+     */
     createEffect(
         () => settings().background,
         (source) => {
             setTab(source.kind);
             if (source.kind === 'url') setUrlDraft(source.url);
+            refresh(source);
         },
     );
 
@@ -126,12 +106,12 @@ export default function BackgroundPage() {
     };
 
     const applyUrl = () => {
-        const url = normalizeImageUrl(urlDraft());
+        const url = parseWebUrl(urlDraft());
         if (!url) {
             setError('请填一个 http(s) 开头的图片地址');
             return;
         }
-        apply({ kind: 'url', url });
+        apply({ kind: 'url', url: url.href });
     };
 
     const onFileChange = async (event: Event) => {
@@ -156,7 +136,7 @@ export default function BackgroundPage() {
             apply({ kind: 'upload', ref });
             setStatus(`已使用 ${file.name}`);
         } catch (cause) {
-            setError(errorMessage(cause, '上传失败'));
+            setError(errorMessage(cause) ?? '上传失败');
         } finally {
             setBusy(false);
         }

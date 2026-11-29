@@ -1,6 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 
-import type { IconCandidate } from './types';
+import type { IconCandidate } from '@/types/icons';
 
 interface IconCacheEntry {
     /** 写入时间，用来判断过期。 */
@@ -17,10 +17,10 @@ interface IconCacheEntry {
 const TTL = 7 * 24 * 60 * 60 * 1000;
 const WEAK_TTL = 60 * 60 * 1000;
 
-const cacheItem = storage.defineItem<Record<string, IconCacheEntry>>(
-    'local:icon-candidates',
-    { fallback: {}, version: 1 },
-);
+const cacheItem = storage.defineItem<Record<string, IconCacheEntry>>('local:icon-candidates', {
+    fallback: {},
+    version: 1,
+});
 
 let entries: Record<string, IconCacheEntry> | null = null;
 let loading: Promise<void> | null = null;
@@ -41,15 +41,14 @@ async function load() {
     loading = null;
 }
 
+const isFresh = (entry: IconCacheEntry, now: number) =>
+    now - entry.at <= (entry.weak ? WEAK_TTL : TTL);
+
 /** 同步读，给首屏用：缓存还没加载完就返回 undefined，调用方自己给个临时图标。 */
 export function peekIconCandidates(origin: string): IconCandidate[] | undefined {
     const entry = entries?.[origin];
     if (!entry) return undefined;
-
-    const ttl = entry.weak ? WEAK_TTL : TTL;
-    if (Date.now() - entry.at > ttl) return undefined;
-
-    return entry.candidates;
+    return isFresh(entry, Date.now()) ? entry.candidates : undefined;
 }
 
 export async function readIconCandidates(origin: string): Promise<IconCandidate[] | undefined> {
@@ -63,6 +62,15 @@ export async function writeIconCandidates(
     weak: boolean,
 ): Promise<void> {
     await load();
-    entries = { ...(entries ?? {}), [origin]: { at: Date.now(), candidates, weak } };
+
+    // 写入时顺手丢掉过期条目：访问过的站点越来越多，这份缓存不能只增不减。
+    const now = Date.now();
+    const next: Record<string, IconCacheEntry> = {};
+    for (const [key, entry] of Object.entries(entries ?? {})) {
+        if (isFresh(entry, now)) next[key] = entry;
+    }
+
+    next[origin] = { at: now, candidates, weak };
+    entries = next;
     await cacheItem.setValue(entries);
 }

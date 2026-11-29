@@ -5,37 +5,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ACCENT_COLORS } from '@/lib/palette';
+import { parseWebUrl } from '@/lib/url';
 import { cn } from '@/lib/utils';
 import type { Cell, IconSource, IconTransform } from '@/types/dashboard';
+import type { CustomIconDraft } from '@/types/drawer';
+import type { IconCandidate } from '@/types/icons';
 
 import { IconImage, readableTextColor } from '../cells/CellIcon';
 import { resolveIconCandidates } from '../icons/resolve';
-import type { IconCandidate } from '../icons/types';
-import { parseWebUrl } from '../icons/url';
 import IconCropDialog from './IconCropDialog';
 
 type IconTab = 'online' | 'solid' | 'upload';
 
-/**
- * solid-ui 里有 color-picker，但 `components/ui` 没有对应的源码组件，
- * 先按约定给一排预设色，不引第三方色板。
- */
-const PALETTE = [
-    '#4f8cff',
-    '#22c55e',
-    '#f59e0b',
-    '#ef4444',
-    '#a855f7',
-    '#06b6d4',
-    '#ec4899',
-    '#64748b',
-] as const;
-
-export interface CustomIconDraft {
-    title: string;
-    url: string;
-    icon?: IconSource;
-}
+/* 纯色图标用的预设色板，和背景页共用 `lib/palette.ts` 里那组强调色。 */
+const PALETTE = ACCENT_COLORS;
 
 interface CustomIconPageProps {
     mode: 'add' | 'edit';

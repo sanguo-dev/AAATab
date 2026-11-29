@@ -14,12 +14,12 @@ export default function LinkCell(props: { cell: LinkCellData; iconOnly?: boolean
             rel="noreferrer"
             title={props.cell.title}
         >
-            <span class="grid size-[60px] flex-none place-items-center text-primary">
+            <span class="grid size-15 flex-none place-items-center text-primary">
                 <CellIcon icon={props.cell.icon} url={props.cell.url} size={60} />
             </span>
             {/* 拖拽期间整个网格只留图标，避免文字跟着漂浮。 */}
             <Show when={!props.iconOnly}>
-                <span class="block h-[20px] w-[90px] truncate text-xs font-medium leading-5 text-foreground">
+                <span class="block h-5 w-22.5 truncate text-xs font-medium leading-5 text-foreground">
                     {props.cell.title}
                 </span>
             </Show>

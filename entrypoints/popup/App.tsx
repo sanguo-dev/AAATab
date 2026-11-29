@@ -1,17 +1,16 @@
 import { ExternalLink, Settings, Sparkles } from '@lucide/solid';
-import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
+import { openNewTabPage, openOptionsPage } from '@/lib/pages';
 
 export default function App() {
     const openNewTab = async () => {
-        await browser.tabs.create({ url: browser.runtime.getURL('/newtab.html') });
+        await openNewTabPage();
         window.close();
     };
 
-    /** 同 newtab：固定新开标签页，不依赖 openOptionsPage() 的浏览器差异。 */
     const openSettings = async () => {
-        await browser.tabs.create({ url: browser.runtime.getURL('/options.html') });
+        await openOptionsPage();
         window.close();
     };
 

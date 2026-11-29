@@ -11,12 +11,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { exportDashboard, parseBackup, writeBackup, type ParsedBackup } from '@/lib/dashboard/backup';
-
-function errorMessage(cause: unknown, fallback: string): string {
-    if (cause instanceof Error && cause.message) return `${fallback}：${cause.message}`;
-    return fallback;
-}
+import { exportDashboard, parseBackup, writeBackup } from '@/lib/dashboard/backup';
+import { errorMessage } from '@/lib/errors';
+import type { ParsedBackup } from '@/types/backup';
 
 /** 备份里的导出时间未必合法，别让 `toLocaleString` 吐出 Invalid Date。 */
 function exportedLabel(iso: string): string | undefined {
@@ -38,13 +35,19 @@ export default function DataPage() {
         setError('');
     };
 
+    /** 失败提示统一成「做什么失败：原因」。 */
+    const fail = (what: string, cause: unknown) => {
+        const detail = errorMessage(cause);
+        setError(detail ? `${what}：${detail}` : what);
+    };
+
     const onExport = async () => {
         reset();
         try {
             const summary = await exportDashboard();
             setStatus(`已导出 ${summary.pages} 页、${summary.cells} 个图标。`);
         } catch (cause) {
-            setError(errorMessage(cause, '导出失败'));
+            fail('导出失败', cause);
         }
     };
 
@@ -64,7 +67,7 @@ export default function DataPage() {
         try {
             setParsed(parseBackup(await file.text()));
         } catch (cause) {
-            setError(errorMessage(cause, '导入失败'));
+            fail('导入失败', cause);
         }
     };
 
@@ -80,7 +83,7 @@ export default function DataPage() {
                 `已导入 ${target.summary.pages} 页、${target.summary.cells} 个图标，重新打开新标签页即可看到。`,
             );
         } catch (cause) {
-            setError(errorMessage(cause, '导入失败'));
+            fail('导入失败', cause);
         } finally {
             setBusy(false);
         }

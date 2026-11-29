@@ -8,11 +8,9 @@ import {
     ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import type { Cell, CellKind } from '@/types/dashboard';
+import type { CellMenuCommand } from '@/types/menu';
 
-/** 右键菜单能发出的命令；具体做什么由页面层决定。 */
-export type CellMenuCommand = 'open-current' | 'open-new' | 'edit-icon' | 'delete';
-
-export interface CellMenuEntry {
+interface CellMenuEntry {
     command: CellMenuCommand;
     label: string;
     variant?: 'destructive';
@@ -31,13 +29,15 @@ const KIND_ENTRIES: Record<CellKind, CellMenuEntry[]> = {
 };
 
 /** 通用菜单项：所有 cell 都有。 */
-const COMMON_ENTRIES: CellMenuEntry[] = [{ command: 'delete', label: '删除', variant: 'destructive' }];
+const COMMON_ENTRIES: CellMenuEntry[] = [
+    { command: 'delete', label: '删除', variant: 'destructive' },
+];
 
 /**
  * 通用右键菜单模型 = 该 kind 专属项 + 通用项。
  * 加一种 cell 只需要在这里补一条 `KIND_ENTRIES`，渲染层不用改。
  */
-export function buildCellMenu(cell: Cell): CellMenuEntry[] {
+function buildCellMenu(cell: Cell): CellMenuEntry[] {
     return [...KIND_ENTRIES[cell.kind], ...COMMON_ENTRIES];
 }
 

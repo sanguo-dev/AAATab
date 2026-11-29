@@ -6,6 +6,10 @@
  * 目前只有新标签页背景在用，以后图标上传也走这里。
  */
 
+import type { UploadHandle } from '@/types/uploads';
+
+import { createBlobUrl } from '@/lib/blob';
+
 const DB_NAME = 'aaatab';
 const DB_VERSION = 1;
 const STORE = 'uploads';
@@ -21,12 +25,6 @@ const ACCEPTED_TYPES = new Set([
     'image/gif',
     'image/avif',
 ]);
-
-export interface UploadHandle {
-    /** `blob:` 地址，用完调 `dispose` 释放。 */
-    url: string;
-    dispose: () => void;
-}
 
 interface UploadRecord {
     ref: string;
@@ -108,18 +106,24 @@ export async function readUpload(ref: string): Promise<UploadHandle | undefined>
     const record = await run<UploadRecord | undefined>('readonly', (store) => store.get(ref));
     if (!record?.blob) return undefined;
 
-    const url = URL.createObjectURL(record.blob);
-    return { url, dispose: () => URL.revokeObjectURL(url) };
-}
-
-export async function removeUpload(ref: string): Promise<void> {
-    await run('readwrite', (store) => store.delete(ref));
+    return createBlobUrl(record.blob);
 }
 
 /** 只留下 `keep` 里的图片；背景只有一个槽位，换新图时把旧图清掉。 */
 export async function pruneUploads(keep: readonly string[]): Promise<void> {
     const keys = await run<IDBValidKey[]>('readonly', (store) => store.getAllKeys());
-    const stale = keys.filter((key): key is string => typeof key === 'string' && !keep.includes(key));
+    const kept = new Set(keep);
+    const stale = keys.filter((key): key is string => typeof key === 'string' && !kept.has(key));
+    if (stale.length === 0) return;
 
-    await Promise.all(stale.map((key) => run('readwrite', (store) => store.delete(key))));
+    // 一个事务里删完：每个 ref 各开一个事务，图片多的时候会明显变慢。
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        const store = tx.objectStore(STORE);
+        for (const key of stale) store.delete(key);
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error ?? new Error('本地图片库操作失败'));
+    });
 }

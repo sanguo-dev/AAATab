@@ -1,4 +1,4 @@
-import type { IconCandidate } from './types';
+import type { IconCandidate } from '@/types/icons';
 
 /** rel 是空格分隔的列表，所以 `rel="alternate icon"` 也算图标。 */
 const ICON_RELS = new Set([

@@ -2,15 +2,18 @@ import { Settings } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { animate } from 'animejs';
 import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
-import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { resolveBackground } from '@/lib/background';
+import { openOptionsPage } from '@/lib/pages';
 import { useSettings } from '@/lib/use-settings';
 import type { ResolvedBackground } from '@/types/background';
 
-export interface ShellPage {
+/** 页码指示器两次“亮起”之间至少隔多久（毫秒）。 */
+const DOT_FLASH_INTERVAL = 200;
+
+interface ShellPage {
     id: string;
     title: string;
 }
@@ -32,6 +35,8 @@ export default function NewTabShell(props: NewTabShellProps) {
     let contentRef: HTMLDivElement | undefined;
     let wheelLocked = false;
     let dotsTimer: number | undefined;
+    /** 页码指示器的最后一次“亮起”时间；滚轮事件一秒上百次，不必每个都重置计时器。 */
+    let dotsFlashedAt = 0;
 
     const [dotsVisible, setDotsVisible] = createSignal(false);
     let lastIndex = props.index;
@@ -75,6 +80,12 @@ export default function NewTabShell(props: NewTabShellProps) {
     onSettled(() => () => disposeBackground?.());
 
     const flashDots = () => {
+        const now = performance.now();
+        // 200ms 内重复的滚轮事件只算一次：指示器本来就要亮 1.4 秒，
+        // 每个事件都 clearTimeout + setTimeout 纯属给主线程添活。
+        if (now - dotsFlashedAt < DOT_FLASH_INTERVAL) return;
+        dotsFlashedAt = now;
+
         setDotsVisible(true);
         window.clearTimeout(dotsTimer);
         dotsTimer = window.setTimeout(() => setDotsVisible(false), 1400);
@@ -145,7 +156,7 @@ export default function NewTabShell(props: NewTabShellProps) {
     });
 
     const openSettings = () => {
-        void browser.tabs.create({ url: browser.runtime.getURL('/options.html') });
+        void openOptionsPage();
     };
 
     return (

@@ -1,18 +1,13 @@
 import { Globe, Plus, Sparkles } from '@lucide/solid';
-import { For, Show, createSignal, onSettled } from 'solid-js';
+import { For, Show, createMemo, createSignal, onSettled } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GRID_CELL_SIZE } from '@/types/dashboard';
+import type { CatalogItem } from '@/types/drawer';
 import CellIcon from '../cells/CellIcon';
-import {
-    ALL_ITEMS,
-    CATEGORIES,
-    FAVORITE_ITEMS,
-    type CatalogCategory,
-    type CatalogItem,
-} from './catalog';
+import { ALL_ITEMS, CATEGORIES, FAVORITE_ITEMS } from './catalog';
 
 const ALL_TAB = 'all';
 const FAVORITE_TAB = 'favorite';
@@ -27,12 +22,22 @@ interface TabGroup {
 const TAB_GROUPS: TabGroup[] = [
     { id: ALL_TAB, title: '全部', items: ALL_ITEMS },
     { id: FAVORITE_TAB, title: '最受喜爱', items: FAVORITE_ITEMS },
-    ...CATEGORIES.map((category: CatalogCategory) => ({
+    ...CATEGORIES.map((category) => ({
         id: category.id,
         title: category.title,
         items: category.items,
     })),
 ];
+
+/** 按关键词过滤图标；关键词为空时原样返回，省掉一次遍历。 */
+function searchItems(items: CatalogItem[], query: string): CatalogItem[] {
+    const keyword = query.trim().toLowerCase();
+    if (!keyword) return items;
+
+    return items.filter(
+        (item) => item.title.toLowerCase().includes(keyword) || item.url.toLowerCase().includes(keyword),
+    );
+}
 
 interface AddCellDrawerProps {
     /** 点某个图标：把它作为一个 link cell 加到当前页。 */
@@ -150,17 +155,6 @@ export default function AddCellDrawer(props: AddCellDrawerProps) {
         });
     };
 
-    const visible = (items: CatalogItem[]) => {
-        const keyword = query().trim().toLowerCase();
-        if (!keyword) return items;
-
-        return items.filter(
-            (item) =>
-                item.title.toLowerCase().includes(keyword) ||
-                item.url.toLowerCase().includes(keyword),
-        );
-    };
-
     return (
         <div
             class="flex min-h-0 flex-1 flex-col gap-6 p-4"
@@ -168,11 +162,11 @@ export default function AddCellDrawer(props: AddCellDrawerProps) {
             onWheel={(event) => event.stopPropagation()}
         >
             <div class="grid grid-cols-2 gap-2">
-                {/* 两个入口都还没实现，先占位。 */}
                 <Button variant="outline" size="sm" onClick={props.onCustom}>
                     <Sparkles size={14} />
                     自定义
                 </Button>
+                {/* 添加到小组件还没做，先占位。 */}
                 <Button variant="outline" size="sm" disabled title="添加组件（待实现）">
                     <Plus size={14} />
                     添加组件
@@ -226,72 +220,80 @@ export default function AddCellDrawer(props: AddCellDrawerProps) {
 
                     {/* 左右还有内容时压一层深色渐隐，提示可以继续滑。 */}
                     <Show when={edges().left}>
-                        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-background to-transparent" />
+                        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-linear-to-r from-background to-transparent" />
                     </Show>
                     <Show when={edges().right}>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-background to-transparent" />
+                        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-linear-to-l from-background to-transparent" />
                     </Show>
                 </div>
 
                 <For each={TAB_GROUPS}>
-                    {(group) => (
-                        <TabsContent value={group.id} class="min-h-0 overflow-y-auto scrollbar-thin">
-                            <Show
-                                when={visible(group.items).length > 0}
-                                fallback={
-                                    <p class="px-1 py-6 text-center text-xs text-muted-foreground">
-                                        没有匹配的图标
-                                    </p>
-                                }
-                            >
-                                <div class="grid grid-cols-2 gap-3 pt-4">
-                                    <For each={visible(group.items)}>
-                                        {(item) => (
-                                            <div
-                                                class="group relative rounded-3xl bg-foreground/5 transition-colors hover:bg-foreground/10 focus-within:bg-foreground/10"
-                                                style={`height: ${GRID_CELL_SIZE}px`}
-                                            >
-                                                <button
-                                                    type="button"
-                                                    class="flex h-full w-full flex-col items-center justify-center gap-1 rounded-3xl p-2 text-center focus-visible:outline-none"
-                                                    title={item.url}
-                                                    onClick={() => props.onAddLink(item)}
-                                                >
-                                                    <span class="relative grid size-[60px] flex-none place-items-center text-primary">
-                                                        <CellIcon
-                                                            icon={{ kind: 'favicon' }}
-                                                            url={item.url}
-                                                            size={60}
-                                                            preview
-                                                        />
-                                                        {/* 悬停时盖在图标上的「+」，提示点这一格是添加。方角是为了和图标外框完全重合。 */}
-                                                        <span class="pointer-events-none absolute inset-0 grid place-items-center bg-background/65 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                                                            <Plus size={26} class="text-foreground" />
-                                                        </span>
-                                                    </span>
-                                                    <span class="block h-[20px] w-full mt-1 truncate text-xs font-medium leading-5 text-foreground">
-                                                        {item.title}
-                                                    </span>
-                                                </button>
+                    {(group) => {
+                        /*
+                         * 每个页签自己一份过滤结果：搜索框每敲一个字只跑一遍过滤，
+                         * 而不是「渲染 + 空态判断」各跑一遍。
+                         */
+                        const items = createMemo(() => searchItems(group.items, query()));
 
-                                                {/* 右上角：默认藏起来，鼠标进到格子里才出现；悬停它本身才变蓝。 */}
-                                                <a
-                                                    class="pointer-events-none absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full text-muted-foreground opacity-0 transition group-hover:pointer-events-auto group-hover:opacity-100 hover:text-primary focus-visible:pointer-events-auto focus-visible:text-primary focus-visible:opacity-100 focus-visible:outline-none"
-                                                    href={item.url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    title={`新标签打开 ${item.url}`}
-                                                    aria-label={`新标签打开 ${item.url}`}
+                        return (
+                            <TabsContent value={group.id} class="min-h-0 overflow-y-auto scrollbar-thin">
+                                <Show
+                                    when={items().length > 0}
+                                    fallback={
+                                        <p class="px-1 py-6 text-center text-xs text-muted-foreground">
+                                            没有匹配的图标
+                                        </p>
+                                    }
+                                >
+                                    <div class="grid grid-cols-2 gap-3 pt-4">
+                                        <For each={items()}>
+                                            {(item) => (
+                                                <div
+                                                    class="group relative rounded-3xl bg-foreground/5 transition-colors hover:bg-foreground/10 focus-within:bg-foreground/10"
+                                                    style={`height: ${GRID_CELL_SIZE}px`}
                                                 >
-                                                    <Globe size={13} />
-                                                </a>
-                                            </div>
-                                        )}
-                                    </For>
-                                </div>
-                            </Show>
-                        </TabsContent>
-                    )}
+                                                    <button
+                                                        type="button"
+                                                        class="flex h-full w-full flex-col items-center justify-center gap-1 rounded-3xl p-2 text-center focus-visible:outline-none"
+                                                        title={item.url}
+                                                        onClick={() => props.onAddLink(item)}
+                                                    >
+                                                        <span class="relative grid size-15 flex-none place-items-center text-primary">
+                                                            <CellIcon
+                                                                icon={{ kind: 'favicon' }}
+                                                                url={item.url}
+                                                                size={60}
+                                                                preview
+                                                            />
+                                                            {/* 悬停时盖在图标上的「+」，提示点这一格是添加。方角是为了和图标外框完全重合。 */}
+                                                            <span class="pointer-events-none absolute inset-0 grid place-items-center bg-background/65 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                                                                <Plus size={26} class="text-foreground" />
+                                                            </span>
+                                                        </span>
+                                                        <span class="block h-5 w-full mt-1 truncate text-xs font-medium leading-5 text-foreground">
+                                                            {item.title}
+                                                        </span>
+                                                    </button>
+
+                                                    {/* 右上角：默认藏起来，鼠标进到格子里才出现；悬停它本身才变蓝。 */}
+                                                    <a
+                                                        class="pointer-events-none absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full text-muted-foreground opacity-0 transition group-hover:pointer-events-auto group-hover:opacity-100 hover:text-primary focus-visible:pointer-events-auto focus-visible:text-primary focus-visible:opacity-100 focus-visible:outline-none"
+                                                        href={item.url}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        title={`新标签打开 ${item.url}`}
+                                                        aria-label={`新标签打开 ${item.url}`}
+                                                    >
+                                                        <Globe size={13} />
+                                                    </a>
+                                                </div>
+                                            )}
+                                        </For>
+                                    </div>
+                                </Show>
+                            </TabsContent>
+                        );
+                    }}
                 </For>
             </Tabs>
         </div>

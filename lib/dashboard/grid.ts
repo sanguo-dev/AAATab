@@ -14,11 +14,11 @@ export function clampRect(rect: GridRect): GridRect {
     };
 }
 
-export function rectsOverlap(a: GridRect, b: GridRect): boolean {
+function rectsOverlap(a: GridRect, b: GridRect): boolean {
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-export function sameRect(a: GridRect, b: GridRect): boolean {
+function sameRect(a: GridRect, b: GridRect): boolean {
     return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 }
 
@@ -26,8 +26,14 @@ export function sameRect(a: GridRect, b: GridRect): boolean {
  * Places `cellId` at `rect`, pushing every overlapping cell downward until it
  * finds free space. Pushing cascades, so a moved cell can ripple through a
  * column without ever covering another cell.
+ *
+ * 移动和调整大小用的是同一套推挤规则，所以只留这一个入口。
  */
-export function applyCellRect(cells: readonly Cell[], cellId: string, rect: GridRect): readonly Cell[] {
+export function applyCellRect(
+    cells: readonly Cell[],
+    cellId: string,
+    rect: GridRect,
+): readonly Cell[] {
     const target = cells.find((cell) => cell.id === cellId);
     if (!target) return cells;
 
@@ -58,6 +64,3 @@ export function applyCellRect(cells: readonly Cell[], cellId: string, rect: Grid
 
     return cells.map((cell) => moved.get(cell.id) ?? cell);
 }
-
-export const moveCell = applyCellRect;
-export const resizeCell = applyCellRect;

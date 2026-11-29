@@ -17,7 +17,13 @@ export function SettingsProvider(props: { children: JSX.Element }) {
     const [settings, setSettings] = createSignal<Settings>(current);
 
     const apply = (value: Partial<Settings> | null | undefined) => {
-        current = { ...DEFAULT_SETTINGS, ...(value ?? {}) };
+        const next: Settings = { ...DEFAULT_SETTINGS, ...(value ?? {}) };
+
+        // 自己的写入也会从 storage 回显一次。内容没变就别换新对象：
+        // 每个新对象都会让订阅 settings 的组件重跑一遍。
+        if (JSON.stringify(next) === JSON.stringify(current)) return;
+
+        current = next;
         setSettings(current);
     };
 

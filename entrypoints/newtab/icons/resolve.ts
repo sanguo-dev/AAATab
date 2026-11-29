@@ -1,7 +1,10 @@
+import { fetchWithTimeout } from '@/lib/http';
+import { parseWebUrl } from '@/lib/url';
+import type { IconCandidate } from '@/types/icons';
+
 import { readIconCandidates, writeIconCandidates } from './cache';
 import { dedupe, parseIconCandidates } from './parse';
-import type { IconCandidate } from './types';
-import { parseWebUrl, siteRoot } from './url';
+import { siteRoot } from './url';
 
 /** 图标都在 `<head>` 里，读到这里就够；这个上限用来兜住超大页面。 */
 const HTML_LIMIT = 512 * 1024;
@@ -60,29 +63,21 @@ async function resolve(root: string): Promise<IconCandidate[]> {
 }
 
 async function fetchPageHtml(root: string): Promise<{ html: string; url: string } | null> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+    const response = await fetchWithTimeout(root, FETCH_TIMEOUT, {
+        credentials: 'omit',
+        redirect: 'follow',
+        referrerPolicy: 'no-referrer',
+        headers: { Accept: 'text/html,application/xhtml+xml' },
+    });
 
-    try {
-        const response = await fetch(root, {
-            signal: controller.signal,
-            credentials: 'omit',
-            redirect: 'follow',
-            referrerPolicy: 'no-referrer',
-            headers: { Accept: 'text/html,application/xhtml+xml' },
-        });
+    if (!response.ok) return null;
 
-        if (!response.ok) return null;
+    // 被 WAF 挡回来的挑战页、JSON 接口都没有 link 可解析，直接放弃。
+    const type = response.headers.get('content-type') ?? '';
+    if (/image\/|json|pdf|octet-stream/i.test(type)) return null;
 
-        // 被 WAF 挡回来的挑战页、JSON 接口都没有 link 可解析，直接放弃。
-        const type = response.headers.get('content-type') ?? '';
-        if (/image\/|json|pdf|octet-stream/i.test(type)) return null;
-
-        const html = await readCapped(response, HTML_LIMIT);
-        return { html, url: response.url || root };
-    } finally {
-        clearTimeout(timer);
-    }
+    const html = await readCapped(response, HTML_LIMIT);
+    return { html, url: response.url || root };
 }
 
 async function readCapped(response: Response, limit: number): Promise<string> {

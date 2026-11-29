@@ -11,8 +11,9 @@ import { browser } from 'wxt/browser';
 import { Button } from '@/components/ui/button';
 import { isLinkCell } from '@/lib/dashboard/cell-kinds';
 import { GRID_CELL_SIZE, type Cell, type DashboardPage } from '@/types/dashboard';
+import type { CellMenuCommand } from '@/types/menu';
 
-import CellContextMenu, { type CellMenuCommand } from './cells/CellContextMenu';
+import CellContextMenu from './cells/CellContextMenu';
 import CellView from './cells/CellView';
 
 const CELL_STYLE = `width: ${GRID_CELL_SIZE}px; height: ${GRID_CELL_SIZE}px`;
@@ -86,7 +87,7 @@ export default function PageGrid(props: PageGridProps) {
 
     return (
         <ctx.Provider>
-            <div class="flex min-h-full w-full flex-col items-center justify-center px-[100px]">
+            <div class="flex min-h-full w-full flex-col items-center justify-center px-25">
                 <div class="relative flex w-full select-none flex-wrap items-center justify-center gap-3">
                     <Show when={dragActive()}>
                         <div
@@ -234,7 +235,7 @@ function SortableCell(props: SortableCellProps) {
                     data-cell-delete
                     variant="destructive"
                     size="icon-xs"
-                    class="absolute left-[18px] top-[18px] z-40 rounded-full"
+                    class="absolute left-4.5 top-4.5 z-40 rounded-full"
                     aria-label="删除 cell"
                     onClick={(event) => {
                         event.stopPropagation();

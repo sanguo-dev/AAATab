@@ -1,24 +1,20 @@
-import {
-    ICON_CROP_MIN,
-    ICON_SCALE_MAX,
-    ICON_SCALE_MIN,
-    type Cell,
-    type CustomCell,
-    type DashboardData,
-    type DashboardPage,
-    type IconCrop,
-    type IconSource,
-    type IconTransform,
-    type LinkCell,
-    type WidgetCell,
+import { clampIconCrop, clampIconScale } from '@/lib/icon-transform';
+import type {
+    Cell,
+    CustomCell,
+    DashboardData,
+    DashboardPage,
+    IconCrop,
+    IconSource,
+    IconTransform,
+    LinkCell,
+    WidgetCell,
 } from '@/types/dashboard';
 
 import { DEFAULT_CUSTOM_TEMPLATE, isCellKind } from './cell-kinds';
 import { createDefaultDashboard } from './defaults';
 import { clampRect } from './grid';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
+import { isRecord } from './guards';
 
 const isNumber = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value);
@@ -28,26 +24,25 @@ const LEGACY_TYPES = ['clock', 'link', 'note'] as const;
 
 type LegacyType = (typeof LEGACY_TYPES)[number];
 
+const round3 = (input: number) => Math.round(input * 1000) / 1000;
+
 function normalizeCrop(value: unknown): IconCrop | undefined {
     if (!isRecord(value)) return undefined;
 
-    const round = (input: number) => Math.round(input * 1000) / 1000;
-    const size = Math.min(1, Math.max(ICON_CROP_MIN, isNumber(value.size) ? value.size : 1));
-    const x = Math.min(1 - size, Math.max(0, isNumber(value.x) ? value.x : 0));
-    const y = Math.min(1 - size, Math.max(0, isNumber(value.y) ? value.y : 0));
+    const crop = clampIconCrop({
+        x: isNumber(value.x) ? value.x : 0,
+        y: isNumber(value.y) ? value.y : 0,
+        size: isNumber(value.size) ? value.size : 1,
+    });
 
-    return { x: round(x), y: round(y), size: round(size) };
+    return { x: round3(crop.x), y: round3(crop.y), size: round3(crop.size) };
 }
 
 function normalizeTransform(value: unknown): IconTransform | undefined {
     if (!isRecord(value)) return undefined;
 
     const rotate = ((Math.round(isNumber(value.rotate) ? value.rotate : 0) % 360) + 360) % 360;
-    const rawScale = isNumber(value.scale) ? value.scale : 1;
-    const scale = Math.min(
-        ICON_SCALE_MAX,
-        Math.max(ICON_SCALE_MIN, Math.round(rawScale * 100) / 100),
-    );
+    const scale = clampIconScale(isNumber(value.scale) ? value.scale : 1);
     const crop = normalizeCrop(value.crop);
 
     return { rotate, scale, ...(crop ? { crop } : {}) };

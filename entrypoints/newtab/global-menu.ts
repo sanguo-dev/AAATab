@@ -1,13 +1,6 @@
-/** 页面空白处右键（全局菜单）的命令。 */
-export type GlobalMenuCommand =
-    | 'add-icon'
-    | 'add-widget'
-    | 'random-wallpaper'
-    | 'download-wallpaper'
-    | 'edit-home'
-    | 'search-icon';
+import type { GlobalMenuCommand } from '@/types/menu';
 
-export interface GlobalMenuEntry {
+interface GlobalMenuEntry {
     command: GlobalMenuCommand;
     label: string;
     /** 还没实现的功能：先占位，菜单里灰掉。 */

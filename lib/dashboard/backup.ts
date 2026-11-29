@@ -1,5 +1,7 @@
+import type { BackupSummary, ParsedBackup } from '@/types/backup';
 import type { DashboardData } from '@/types/dashboard';
 
+import { isRecord } from './guards';
 import { normalizeDashboard } from './normalize';
 import { dashboardItem } from './storage';
 
@@ -7,18 +9,6 @@ const APP_ID = 'AAATab';
 const BACKUP_KIND = 'dashboard';
 /** 备份文件自己的格式版本，和 `DashboardData.schemaVersion` 各管一层。 */
 const BACKUP_VERSION = 1;
-
-export interface BackupSummary {
-    pages: number;
-    cells: number;
-}
-
-export interface ParsedBackup {
-    data: DashboardData;
-    summary: BackupSummary;
-    /** 备份文件的导出时间；喂一个裸 `DashboardData` 时没有。 */
-    exportedAt?: string;
-}
 
 interface BackupFile {
     app: string;
@@ -28,10 +18,7 @@ interface BackupFile {
     dashboard: DashboardData;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
-export function summarize(data: DashboardData): BackupSummary {
+function summarize(data: DashboardData): BackupSummary {
     return {
         pages: data.pages.length,
         cells: data.pages.reduce((total, page) => total + page.cells.length, 0),
@@ -41,7 +28,7 @@ export function summarize(data: DashboardData): BackupSummary {
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** `aaatab-dashboard-20261128-2315.json`，按本地时间，一眼能看出是什么时候导的。 */
-export function backupFileName(at = new Date()): string {
+function backupFileName(at = new Date()): string {
     const date = `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}`;
     const time = `${pad(at.getHours())}${pad(at.getMinutes())}`;
     return `aaatab-dashboard-${date}-${time}.json`;

@@ -6,20 +6,7 @@
  * 以及搜索都会自动跟着变，UI 不用改。
  */
 
-export interface CatalogItem {
-    /** 稳定的 id，用来做列表 key，不参与渲染。 */
-    id: string;
-    title: string;
-    url: string;
-    /** 是否出现在「最受喜爱」里。 */
-    favorite?: boolean;
-}
-
-export interface CatalogCategory {
-    id: string;
-    title: string;
-    items: CatalogItem[];
-}
+import type { CatalogCategory, CatalogItem } from '@/types/drawer';
 
 export const CATEGORIES: CatalogCategory[] = [
     {

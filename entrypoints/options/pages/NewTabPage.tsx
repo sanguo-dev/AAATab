@@ -1,5 +1,4 @@
 import { AppWindow, CircleCheck, Clock3, ExternalLink } from '@lucide/solid';
-import { browser } from 'wxt/browser';
 
 import {
     Alert,
@@ -9,13 +8,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { openNewTabPage } from '@/lib/pages';
 import { useSettings } from '@/lib/use-settings';
 
 export default function NewTabPage() {
     const { settings, update } = useSettings();
 
     const openNewTab = () => {
-        void browser.tabs.create({ url: browser.runtime.getURL('/newtab.html') });
+        void openNewTabPage();
     };
 
     return (

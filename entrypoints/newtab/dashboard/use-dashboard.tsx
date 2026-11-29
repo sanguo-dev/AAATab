@@ -1,29 +1,23 @@
 import type { JSX } from '@solidjs/web';
-import { createContext, createSignal, onSettled, useContext } from 'solid-js';
+import { createContext, createMemo, createSignal, onSettled, useContext } from 'solid-js';
 
 import { createDefaultDashboard } from '@/lib/dashboard/defaults';
-import { moveCell as moveCellOnGrid, resizeCell as resizeCellOnGrid } from '@/lib/dashboard/grid';
+import { applyCellRect } from '@/lib/dashboard/grid';
 import { normalizeDashboard } from '@/lib/dashboard/normalize';
 import { dashboardItem } from '@/lib/dashboard/storage';
-import type { Cell, DashboardData, DashboardPage, GridRect, IconSource } from '@/types/dashboard';
+import type {
+    Cell,
+    CellPatch,
+    DashboardData,
+    DashboardPage,
+    GridRect,
+    PagePatch,
+} from '@/types/dashboard';
 
 /** 写盘失败后的重试间隔；再失败就只留控制台报错，不阻塞下一次改动。 */
 const RETRY_DELAYS = [150, 600];
 /** 记住最近写入过的快照，用来把自己的存储回显和别的页面的改动区分开。 */
 const RECENT_WRITES = 10;
-
-/** 通用字段的补丁；kind 专属字段（url/widget/template）在各自的编辑器里处理。 */
-export interface CellPatch {
-    title?: string;
-    icon?: IconSource;
-    grid?: GridRect;
-    url?: string;
-}
-
-export interface PagePatch {
-    title?: string;
-    icon?: IconSource;
-}
 
 interface DashboardStore {
     data: () => DashboardData;
@@ -152,11 +146,11 @@ export function DashboardProvider(props: { children: JSX.Element }) {
     };
 
     const moveCell = (pageId: string, cellId: string, rect: GridRect) => {
-        replaceCells(pageId, (cells) => moveCellOnGrid(cells, cellId, rect));
+        replaceCells(pageId, (cells) => applyCellRect(cells, cellId, rect));
     };
 
     const resizeCell = (pageId: string, cellId: string, rect: GridRect) => {
-        replaceCells(pageId, (cells) => resizeCellOnGrid(cells, cellId, rect));
+        replaceCells(pageId, (cells) => applyCellRect(cells, cellId, rect));
     };
 
     const addCell = (pageId: string, cell: Cell) => {
@@ -245,9 +239,15 @@ export function DashboardProvider(props: { children: JSX.Element }) {
         };
     });
 
+    /** 每次 data() 变化都要 find 一遍，包成 memo 就不用每个调用点各找一次。 */
+    const activePage = createMemo(() => {
+        const value = data();
+        return value.pages.find((page) => page.id === value.activePageId);
+    });
+
     const store: DashboardStore = {
         data,
-        activePage: () => data().pages.find((page) => page.id === data().activePageId),
+        activePage,
         setActivePage,
         updatePage,
         updateCell,
