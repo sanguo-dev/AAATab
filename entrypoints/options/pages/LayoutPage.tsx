@@ -1,9 +1,10 @@
-import { LayoutGrid, RotateCcw, Ruler } from '@lucide/solid';
+import { Eye, LayoutGrid, RotateCcw, Ruler } from '@lucide/solid';
 import { For } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DEFAULT_SETTINGS, LAYOUT_LIMITS, type LayoutNumberKey } from '@/lib/settings';
 import { useSettings } from '@/lib/use-settings';
@@ -37,7 +38,7 @@ const NUMBER_FIELDS: NumberField[] = [
 ];
 
 export default function LayoutPage() {
-    const { settings, updateLayout } = useSettings();
+    const { settings, update, updateLayout } = useSettings();
 
     const commit = (key: LayoutNumberKey, raw: number) => {
         if (!Number.isFinite(raw)) return;
@@ -117,6 +118,30 @@ export default function LayoutPage() {
                             </div>
                         )}
                     </For>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                        <Eye size={16} class="text-primary" />
+                        页面
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div class="flex items-center justify-between gap-6 py-1">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-sm font-medium text-foreground">显示页码</span>
+                            <span class="text-xs leading-relaxed text-muted-foreground">
+                                滚动或切换页面时短暂显示底部的页码指示器。
+                            </span>
+                        </div>
+                        <Switch
+                            checked={settings().showPageDots}
+                            onCheckedChange={(showPageDots) => update({ showPageDots })}
+                            aria-label="显示页码"
+                        />
+                    </div>
                 </CardContent>
             </Card>
 

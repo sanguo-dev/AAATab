@@ -17,15 +17,37 @@ export interface LayoutSettings {
   paddingTop: number;
 }
 
+/** 禅模式里时间的显示风格；目前只有默认一种，以后再加。 */
+export type ZenClockStyle = 'default';
+
+/** 禅模式的配置：进来后显示什么、怎么显示、什么时候自动进来。 */
+export interface ZenSettings {
+  /** 打开新标签页时直接进入禅模式。 */
+  defaultOn: boolean;
+  /** 主页无操作多少秒后自动进入禅模式；0 表示不自动进入。 */
+  idleSeconds: number;
+  /** 是否显示时间。 */
+  showTime: boolean;
+  /** 时间风格。 */
+  clockStyle: ZenClockStyle;
+  /** 12 小时制；false 表示 24 小时制。 */
+  hour12: boolean;
+  /** 时间是否带秒。 */
+  showSeconds: boolean;
+  /** 是否显示日期。 */
+  showDate: boolean;
+  /** 是否显示问候语。 */
+  showGreeting: boolean;
+}
+
 export interface Settings {
   /** Name shown in the greeting. Empty means "朋友". */
   displayName: string;
-  showClock: boolean;
-  showDate: boolean;
-  showGreeting: boolean;
   showPageDots: boolean;
   /** 新标签页的背景来源；默认值见 `lib/settings.ts`。 */
   background: BackgroundSource;
   /** 主页格子区域的排版；默认值见 `lib/settings.ts`。 */
   layout: LayoutSettings;
+  /** 禅模式的配置；默认值见 `lib/settings.ts`。 */
+  zen: ZenSettings;
 }

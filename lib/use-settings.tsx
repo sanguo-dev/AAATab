@@ -1,12 +1,14 @@
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, onSettled, useContext } from 'solid-js';
 
-import type { LayoutSettings, Settings } from '@/types/settings';
+import type { LayoutSettings, Settings, ZenSettings } from '@/types/settings';
 
 import { DEFAULT_SETTINGS, normalizeSettings, settingsItem } from './settings';
 
 interface SettingsStore {
     settings: () => Settings;
+    /** 存储里的设置是否已经读回来（首屏之前是默认值）。 */
+    ready: () => boolean;
     update: (patch: Partial<Settings>) => void;
     /**
      * 只改 layout 的某几项。
@@ -15,6 +17,8 @@ interface SettingsStore {
      * （比如一次输入事件里同时写两个字段），后一次不会把前一次覆盖掉。
      */
     updateLayout: (patch: Partial<LayoutSettings>) => void;
+    /** 只改 zen 的某几项；合并规则同 `updateLayout`。 */
+    updateZen: (patch: Partial<ZenSettings>) => void;
 }
 
 const SettingsContext = createContext<SettingsStore>();
@@ -22,10 +26,12 @@ const SettingsContext = createContext<SettingsStore>();
 export function SettingsProvider(props: { children: JSX.Element }) {
     let current: Settings = { ...DEFAULT_SETTINGS };
     const [settings, setSettings] = createSignal<Settings>(current);
+    const [ready, setReady] = createSignal(false);
 
     const apply = (value: unknown) => {
         // 老版本的 settings 没有 layout、存储也可能被手改：读进来先修一遍。
         const next = normalizeSettings(value);
+        setReady(true);
 
         // 自己的写入也会从 storage 回显一次。内容没变就别换新对象：
         // 每个新对象都会让订阅 settings 的组件重跑一遍。
@@ -43,6 +49,10 @@ export function SettingsProvider(props: { children: JSX.Element }) {
 
     const updateLayout = (patch: Partial<LayoutSettings>) => {
         update({ layout: { ...current.layout, ...patch } });
+    };
+
+    const updateZen = (patch: Partial<ZenSettings>) => {
+        update({ zen: { ...current.zen, ...patch } });
     };
 
     onSettled(() => {
@@ -64,7 +74,11 @@ export function SettingsProvider(props: { children: JSX.Element }) {
         };
     });
 
-    return <SettingsContext value={{ settings, update, updateLayout }}>{props.children}</SettingsContext>;
+    return (
+        <SettingsContext value={{ settings, ready, update, updateLayout, updateZen }}>
+            {props.children}
+        </SettingsContext>
+    );
 }
 
 export function useSettings() {

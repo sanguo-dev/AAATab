@@ -17,5 +17,6 @@ export const GLOBAL_MENU: GlobalMenuEntry[] = [
     { command: 'random-wallpaper', label: '随机壁纸', pending: true },
     { command: 'download-wallpaper', label: '下载壁纸', pending: true },
     { command: 'edit-home', label: '编辑主页' },
+    { command: 'zen-mode', label: '禅模式' },
     { command: 'search-icon', label: '搜索图标', pending: true },
 ];

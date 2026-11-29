@@ -13,7 +13,7 @@ import {
     DrawerHeader,
     DrawerTitle,
 } from '@/components/ui/drawer';
-import { SettingsProvider } from '@/lib/use-settings';
+import { SettingsProvider, useSettings } from '@/lib/use-settings';
 import type { Cell, CellPatch } from '@/types/dashboard';
 import type { CatalogItem, CustomIconDraft } from '@/types/drawer';
 import type { GlobalMenuCommand } from '@/types/menu';
@@ -25,6 +25,7 @@ import CustomIconPage from './drawer/CustomIconPage';
 import { GLOBAL_MENU } from './global-menu';
 import NewTabShell from './layout/NewTabShell';
 import PageGrid from './PageGrid';
+import ZenMode from './ZenMode';
 
 export default function App() {
     return (
@@ -38,8 +39,10 @@ export default function App() {
 
 function NewTabView() {
     const { data, setActivePage, addCell, updateCell, removeCell, reorderCell } = useDashboard();
+    const { settings, ready } = useSettings();
     const [direction, setDirection] = createSignal(1);
     const [editing, setEditing] = createSignal(false);
+    const [zenOpen, setZenOpen] = createSignal(false);
 
     /**
      * 抽屉由这一层持有：
@@ -49,6 +52,62 @@ function NewTabView() {
      */
     const [drawerMode, setDrawerMode] = createSignal<'add' | 'custom' | 'edit' | null>(null);
     const [drawerCell, setDrawerCell] = createSignal<Cell | null>(null);
+
+    /**
+     * 「默认启动」只在设置读回来后应用一次：之后用户按 Esc 关掉禅模式，
+     * 不应该因为 storage 回显又把他弹进去。
+     */
+    let zenDefaultApplied = false;
+    createEffect(
+        () => ready(),
+        (isReady) => {
+            if (zenDefaultApplied || !isReady) return;
+            zenDefaultApplied = true;
+            if (settings().zen.defaultOn) setZenOpen(true);
+        },
+    );
+
+    /**
+     * 主页空闲自动进入禅模式。
+     *
+     * 只有主页处在“可以停留”的状态才计时：编辑态、抽屉打开、禅模式已经开着都不算。
+     * 任何指针 / 键盘 / 滚轮 / 触摸操作都会把计时重置。
+     */
+    createEffect(
+        () => [settings().zen.idleSeconds, zenOpen(), editing(), drawerMode()] as const,
+        ([seconds, open, isEditing, drawer]) => {
+            if (seconds <= 0 || open || isEditing || drawer !== null) return;
+
+            let timer = 0;
+            const reset = () => {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(() => {
+                    // 标签页在后台时不算「主页不操作」，回到前台再重新计时。
+                    if (document.visibilityState === 'visible') setZenOpen(true);
+                }, seconds * 1000);
+            };
+            const onVisibility = () => {
+                if (document.visibilityState === 'visible') reset();
+            };
+
+            const events = [
+                'pointerdown',
+                'pointermove',
+                'keydown',
+                'wheel',
+                'touchstart',
+            ] as const;
+            for (const type of events) document.addEventListener(type, reset, { passive: true });
+            document.addEventListener('visibilitychange', onVisibility);
+            reset();
+
+            return () => {
+                window.clearTimeout(timer);
+                for (const type of events) document.removeEventListener(type, reset);
+                document.removeEventListener('visibilitychange', onVisibility);
+            };
+        },
+    );
 
     const openAdd = () => {
         setDrawerCell(null);
@@ -193,6 +252,9 @@ function NewTabView() {
             case 'edit-home':
                 setEditing(true);
                 return;
+            case 'zen-mode':
+                setZenOpen(true);
+                return;
             // 还没实现，菜单里是灰的。
             case 'add-widget':
             case 'random-wallpaper':
@@ -290,6 +352,10 @@ function NewTabView() {
                     </Show>
                 </DrawerContent>
             </Drawer>
+
+            <Show when={zenOpen()}>
+                <ZenMode onExit={() => setZenOpen(false)} />
+            </Show>
         </>
     );
 }

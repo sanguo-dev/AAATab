@@ -1,13 +1,16 @@
 import { storage } from 'wxt/utils/storage';
 
 import type { BackgroundSource } from '@/types/background';
-import type { CellAlign, LayoutSettings, Settings } from '@/types/settings';
+import type {
+  CellAlign,
+  LayoutSettings,
+  Settings,
+  ZenClockStyle,
+  ZenSettings,
+} from '@/types/settings';
 
 export const DEFAULT_SETTINGS: Settings = {
   displayName: '',
-  showClock: true,
-  showDate: true,
-  showGreeting: true,
   showPageDots: true,
   background: { kind: 'default' },
   layout: {
@@ -16,6 +19,16 @@ export const DEFAULT_SETTINGS: Settings = {
     gap: 12,
     paddingX: 100,
     paddingTop: 240,
+  },
+  zen: {
+    defaultOn: false,
+    idleSeconds: 0,
+    showTime: true,
+    clockStyle: 'default',
+    hour12: false,
+    showSeconds: true,
+    showDate: true,
+    showGreeting: true,
   },
 };
 
@@ -36,6 +49,9 @@ export const LAYOUT_LIMITS = {
 } as const;
 
 export type LayoutNumberKey = keyof typeof LAYOUT_LIMITS;
+
+/** 主页空闲多少秒后自动进入禅模式；0 表示关闭。 */
+export const ZEN_IDLE_LIMIT = { min: 0, max: 600, step: 10 } as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -90,23 +106,50 @@ export function normalizeLayout(value: unknown): LayoutSettings {
   };
 }
 
+/** 禅模式配置的容错：缺字段用默认值，秒数夹到范围内。 */
+export function normalizeZen(value: unknown): ZenSettings {
+  const raw = isRecord(value) ? value : {};
+  const readBoolean = (
+    key: 'defaultOn' | 'showTime' | 'hour12' | 'showSeconds' | 'showDate' | 'showGreeting',
+  ) => (typeof raw[key] === 'boolean' ? (raw[key] as boolean) : DEFAULT_SETTINGS.zen[key]);
+
+  const seconds = raw.idleSeconds;
+  const idleSeconds =
+    typeof seconds === 'number' && Number.isFinite(seconds)
+      ? Math.min(ZEN_IDLE_LIMIT.max, Math.max(ZEN_IDLE_LIMIT.min, Math.round(seconds)))
+      : DEFAULT_SETTINGS.zen.idleSeconds;
+
+  // 目前只有默认风格；以后加风格时在这里做白名单。
+  const clockStyle: ZenClockStyle = 'default';
+
+  return {
+    defaultOn: readBoolean('defaultOn'),
+    idleSeconds,
+    showTime: readBoolean('showTime'),
+    clockStyle,
+    hour12: readBoolean('hour12'),
+    showSeconds: readBoolean('showSeconds'),
+    showDate: readBoolean('showDate'),
+    showGreeting: readBoolean('showGreeting'),
+  };
+}
+
 /** 读存储 / 导入备份时用：补齐缺字段、丢掉不认识的形状。 */
 export function normalizeSettings(value: unknown): Settings {
   const raw = isRecord(value) ? value : {};
-  const readBoolean = (key: 'showClock' | 'showDate' | 'showGreeting' | 'showPageDots') =>
-    typeof raw[key] === 'boolean' ? (raw[key] as boolean) : DEFAULT_SETTINGS[key];
 
   return {
     displayName:
       typeof raw.displayName === 'string' ? raw.displayName : DEFAULT_SETTINGS.displayName,
-    showClock: readBoolean('showClock'),
-    showDate: readBoolean('showDate'),
-    showGreeting: readBoolean('showGreeting'),
-    showPageDots: readBoolean('showPageDots'),
+    showPageDots:
+      typeof raw.showPageDots === 'boolean'
+        ? raw.showPageDots
+        : DEFAULT_SETTINGS.showPageDots,
     background: isBackgroundSource(raw.background)
       ? raw.background
       : DEFAULT_SETTINGS.background,
     layout: normalizeLayout(raw.layout),
+    zen: normalizeZen(raw.zen),
   };
 }
 

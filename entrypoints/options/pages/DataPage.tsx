@@ -131,8 +131,8 @@ export default function DataPage() {
                     />
 
                     <p class="text-[11px] leading-relaxed text-muted-foreground/80">
-                        备份包含页面、图标和设置（问候语、开关、背景、主页布局）。上传的背景图片
-                        本体不在 JSON 里，换设备后需要重新上传。
+                        备份包含页面、图标和设置（问候语、开关、背景、主页布局、禅模式）。上传的背景
+                        图片本体不在 JSON 里，换设备后需要重新上传。
                     </p>
 
                     <Show when={status()}>

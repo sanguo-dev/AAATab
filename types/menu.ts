@@ -5,6 +5,7 @@ export type GlobalMenuCommand =
     | 'random-wallpaper'
     | 'download-wallpaper'
     | 'edit-home'
+    | 'zen-mode'
     | 'search-icon';
 
 /** cell 右键菜单能发出的命令；具体做什么由页面层决定。 */
