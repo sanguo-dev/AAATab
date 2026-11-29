@@ -3,7 +3,7 @@ import { createContext, createSignal, onSettled, useContext } from 'solid-js';
 
 import type { LayoutSettings, Settings } from '@/types/settings';
 
-import { DEFAULT_SETTINGS, normalizeLayout, settingsItem } from './settings';
+import { DEFAULT_SETTINGS, normalizeSettings, settingsItem } from './settings';
 
 interface SettingsStore {
     settings: () => Settings;
@@ -23,13 +23,9 @@ export function SettingsProvider(props: { children: JSX.Element }) {
     let current: Settings = { ...DEFAULT_SETTINGS };
     const [settings, setSettings] = createSignal<Settings>(current);
 
-    const apply = (value: Partial<Settings> | null | undefined) => {
-        const next: Settings = {
-            ...DEFAULT_SETTINGS,
-            ...(value ?? {}),
-            // 老版本的 settings 没有 layout，存储也可能被手改：读进来先修一遍。
-            layout: normalizeLayout(value?.layout),
-        };
+    const apply = (value: unknown) => {
+        // 老版本的 settings 没有 layout、存储也可能被手改：读进来先修一遍。
+        const next = normalizeSettings(value);
 
         // 自己的写入也会从 storage 回显一次。内容没变就别换新对象：
         // 每个新对象都会让订阅 settings 的组件重跑一遍。

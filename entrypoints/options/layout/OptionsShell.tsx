@@ -87,7 +87,7 @@ export default function OptionsShell(props: OptionsShellProps) {
                     <span class="text-sm font-medium">设置</span>
                 </header>
 
-                <main class="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-10 sm:py-14">
+                <main class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-10 sm:py-14">
                     <header class="mb-1">
                         <h1 class="text-3xl font-semibold tracking-tight">
                             {props.tabs.find((tab) => tab.path === location.pathname)?.label ??

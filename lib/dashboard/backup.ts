@@ -1,5 +1,7 @@
+import { normalizeSettings, settingsItem } from '@/lib/settings';
 import type { BackupSummary, ParsedBackup } from '@/types/backup';
 import type { DashboardData } from '@/types/dashboard';
+import type { Settings } from '@/types/settings';
 
 import { isRecord } from './guards';
 import { normalizeDashboard } from './normalize';
@@ -7,8 +9,12 @@ import { dashboardItem } from './storage';
 
 const APP_ID = 'AAATab';
 const BACKUP_KIND = 'dashboard';
-/** 备份文件自己的格式版本，和 `DashboardData.schemaVersion` 各管一层。 */
-const BACKUP_VERSION = 1;
+/**
+ * 备份文件自己的格式版本，和 `DashboardData.schemaVersion` 各管一层。
+ *
+ * v1 → v2：多了可选的 `settings`；v1 的备份仍然可以导入（只恢复看板）。
+ */
+const BACKUP_VERSION = 2;
 
 interface BackupFile {
     app: string;
@@ -16,6 +22,7 @@ interface BackupFile {
     version: number;
     exportedAt: string;
     dashboard: DashboardData;
+    settings?: Settings;
 }
 
 function summarize(data: DashboardData): BackupSummary {
@@ -37,13 +44,19 @@ function backupFileName(at = new Date()): string {
 /** 读存储、下载备份文件；返回的内容摘要用来给页面提示。 */
 export async function exportDashboard(): Promise<BackupSummary> {
     // 先过一遍归一化：导出的永远是可以被当前版本读回来的形状。
-    const data = normalizeDashboard(await dashboardItem.getValue());
+    const [stored, storedSettings] = await Promise.all([
+        dashboardItem.getValue(),
+        settingsItem.getValue(),
+    ]);
+
+    const data = normalizeDashboard(stored);
     const file: BackupFile = {
         app: APP_ID,
         kind: BACKUP_KIND,
         version: BACKUP_VERSION,
         exportedAt: new Date().toISOString(),
         dashboard: data,
+        settings: normalizeSettings(storedSettings),
     };
 
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
@@ -62,8 +75,8 @@ export async function exportDashboard(): Promise<BackupSummary> {
 
 /**
  * 解析备份文本。兼容两种形状：本扩展导出的包装对象，以及一个裸的
- * `DashboardData`（方便手工编辑或从别处拼出来）。只校验到"能归一化"为止，
- * 具体字段的容错交给 `normalizeDashboard`。
+ * `DashboardData`（方便手工编辑或从别处拼出来）。只校验到「能归一化」为止，
+ * 具体字段的容错交给 `normalizeDashboard` / `normalizeSettings`。
  */
 export function parseBackup(text: string): ParsedBackup {
     let parsed: unknown;
@@ -79,12 +92,19 @@ export function parseBackup(text: string): ParsedBackup {
     if (!isRecord(raw) || !Array.isArray(raw.pages)) throw new Error('文件里没有看板数据');
 
     const data = normalizeDashboard(raw);
+    const settings = wrapper?.settings == null ? undefined : normalizeSettings(wrapper.settings);
     const exportedAt = typeof wrapper?.exportedAt === 'string' ? wrapper.exportedAt : undefined;
 
-    return { data, summary: summarize(data), ...(exportedAt ? { exportedAt } : {}) };
+    return {
+        data,
+        summary: summarize(data),
+        ...(settings ? { settings } : {}),
+        ...(exportedAt ? { exportedAt } : {}),
+    };
 }
 
 /** 整份覆盖写入。失败（比如超配额）由调用方提示。 */
-export function writeBackup(data: DashboardData): Promise<void> {
-    return dashboardItem.setValue(data);
+export async function writeBackup(data: DashboardData, settings?: Settings): Promise<void> {
+    await dashboardItem.setValue(data);
+    if (settings) await settingsItem.setValue(settings);
 }

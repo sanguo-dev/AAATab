@@ -45,7 +45,7 @@ export default function DataPage() {
         reset();
         try {
             const summary = await exportDashboard();
-            setStatus(`已导出 ${summary.pages} 页、${summary.cells} 个图标。`);
+            setStatus(`已导出 ${summary.pages} 页、${summary.cells} 个图标和设置。`);
         } catch (cause) {
             fail('导出失败', cause);
         }
@@ -78,9 +78,11 @@ export default function DataPage() {
         setParsed(null);
         setBusy(true);
         try {
-            await writeBackup(target.data);
+            await writeBackup(target.data, target.settings);
             setStatus(
-                `已导入 ${target.summary.pages} 页、${target.summary.cells} 个图标，重新打开新标签页即可看到。`,
+                `已导入 ${target.summary.pages} 页、${target.summary.cells} 个图标${
+                    target.settings ? '和设置' : ''
+                }，重新打开新标签页即可看到。`,
             );
         } catch (cause) {
             fail('导入失败', cause);
@@ -129,7 +131,8 @@ export default function DataPage() {
                     />
 
                     <p class="text-[11px] leading-relaxed text-muted-foreground/80">
-                        备份包含页面和图标；问候语、开关这类设置项不包含在内。
+                        备份包含页面、图标和设置（问候语、开关、背景、主页布局）。上传的背景图片
+                        本体不在 JSON 里，换设备后需要重新上传。
                     </p>
 
                     <Show when={status()}>
@@ -155,7 +158,7 @@ export default function DataPage() {
                     <DialogHeader>
                         <DialogTitle>导入这份备份？</DialogTitle>
                         <DialogDescription>
-                            会覆盖当前的页面和图标，且无法撤销。建议先导出一份现在的看板。
+                            会覆盖当前的页面、图标和设置，且无法撤销。建议先导出一份现在的看板。
                         </DialogDescription>
                     </DialogHeader>
 
@@ -169,7 +172,9 @@ export default function DataPage() {
 
                             return (
                                 <p class="text-xs leading-relaxed text-muted-foreground">
-                                    {`备份里有 ${target().summary.pages} 页、${target().summary.cells} 个图标${when()}。`}
+                                    {`备份里有 ${target().summary.pages} 页、${target().summary.cells} 个图标${
+                                        target().settings ? '和设置' : ''
+                                    }${when()}。`}
                                 </p>
                             );
                         }}

@@ -188,9 +188,17 @@ export default function NewTabShell(props: NewTabShellProps) {
                 <div class="tab-surface pointer-events-none absolute inset-0" aria-hidden="true" />
             </Show>
 
-            <div class="fixed inset-x-0 top-30 z-40 flex justify-center px-25">
+            {/*
+             * 搜索框固定在这一条里、垂直居中：条的高度就是「顶部距离」，
+             * 格子区域从条的下沿开始。调小顶部距离时这条跟着变矮，搜索框
+             * 自然往上走，和格子区域之间始终留有空间。
+             */}
+            <div
+                class="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-center px-25"
+                style={`height: ${settings().layout.paddingTop}px;`}
+            >
                 <Input
-                    class="h-10 w-full max-w-xl bg-card/60 focus-visible:ring-1"
+                    class="pointer-events-auto h-10 w-full max-w-xl bg-card/60 focus-visible:ring-1"
                     placeholder="搜索"
                     aria-label="搜索"
                 />
