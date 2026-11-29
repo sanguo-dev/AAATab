@@ -11,13 +11,21 @@ import { browser } from 'wxt/browser';
 import { Button } from '@/components/ui/button';
 import { isLinkCell } from '@/lib/dashboard/cell-kinds';
 import { cn } from '@/lib/utils';
-import { GRID_CELL_SIZE, type Cell, type DashboardPage } from '@/types/dashboard';
+import { useSettings } from '@/lib/use-settings';
+import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
+import type { CellAlign } from '@/types/settings';
 
 import CellContextMenu from './cells/CellContextMenu';
 import CellView from './cells/CellView';
 
-const CELL_STYLE = `width: ${GRID_CELL_SIZE}px; height: ${GRID_CELL_SIZE}px`;
+/** 对齐设置 → flex 的 justify-content。 */
+const JUSTIFY: Record<CellAlign, string> = {
+    left: 'flex-start',
+    center: 'center',
+    right: 'flex-end',
+};
+
 /** 指针位移小于这个值就当作点击，而不是拖拽。 */
 const CLICK_SLOP = 6;
 
@@ -30,6 +38,11 @@ interface PageGridProps {
 }
 
 export default function PageGrid(props: PageGridProps) {
+    const { settings } = useSettings();
+    const layout = () => settings().layout;
+    /** 单个格子的尺寸由设置决定；图标本身还是固定大小，格子只负责外框。 */
+    const cellBox = () => `width: ${layout().cellSize}px; height: ${layout().cellSize}px;`;
+
     let ctx!: DragContextReturn;
     const [dragActive, setDragActive] = createSignal(false);
     ctx = createDragContext({
@@ -88,18 +101,25 @@ export default function PageGrid(props: PageGridProps) {
 
     return (
         <ctx.Provider>
-            <div class="flex min-h-full w-full flex-col items-center justify-center px-25">
-                <div class="relative flex w-full select-none flex-wrap items-center justify-center gap-3">
+            <div
+                class="flex min-h-full w-full flex-col items-center justify-start"
+                style={`padding-top: ${layout().paddingTop}px; padding-inline: ${layout().paddingX}px;`}
+            >
+                <div
+                    class="relative flex w-full select-none flex-wrap items-center"
+                    style={`justify-content: ${JUSTIFY[layout().align]}; gap: ${layout().gap}px;`}
+                >
                     <Show when={dragActive()}>
                         <div
-                            class="pointer-events-none absolute inset-0 z-0 flex flex-wrap items-center justify-center gap-3"
+                            class="pointer-events-none absolute inset-0 z-0 flex flex-wrap items-center"
+                            style={`justify-content: ${JUSTIFY[layout().align]}; gap: ${layout().gap}px;`}
                             aria-hidden="true"
                         >
                             <For each={props.page.cells}>
                                 {() => (
                                     <div
                                         class="flex-none rounded-3xl border border-foreground/10 bg-foreground/5"
-                                        style={CELL_STYLE}
+                                        style={cellBox()}
                                     />
                                 )}
                             </For>
@@ -110,6 +130,7 @@ export default function PageGrid(props: PageGridProps) {
                         {(cell) => (
                             <SortableCell
                                 cell={cell}
+                                size={layout().cellSize}
                                 editing={props.editing}
                                 dragActive={dragActive}
                                 onRemove={() => props.onRemoveCell(cell.id)}
@@ -125,6 +146,8 @@ export default function PageGrid(props: PageGridProps) {
 
 interface SortableCellProps {
     cell: Cell;
+    /** 格子边长，来自主页布局设置。 */
+    size: number;
     editing: boolean;
     dragActive: () => boolean;
     onRemove: () => void;
@@ -174,12 +197,11 @@ function SortableCell(props: SortableCellProps) {
         setAnchor({ left, top, width: icon.offsetWidth, height: icon.offsetHeight });
     };
 
-    // 首次渲染后量一次：此后图标槽位和 cell 都是定宽，位置不会自己变。
+    // 首次渲染后量一次；之后进编辑态、或用户改了格子大小，都重新量一遍。
     onSettled(measureAnchor);
 
-    // 进编辑态时再量一次：不在编辑态时改过标题 / 图标，布局可能已经变了。
     createEffect(
-        () => props.editing,
+        () => [props.editing, props.size],
         () => measureAnchor(),
     );
 
@@ -187,7 +209,7 @@ function SortableCell(props: SortableCellProps) {
 
     const style = () => {
         const transform = sortable.transform();
-        const parts = [CELL_STYLE, 'position: relative'];
+        const parts = [`width: ${props.size}px; height: ${props.size}px`, 'position: relative'];
 
         if (transform && dragging()) {
             parts.push(

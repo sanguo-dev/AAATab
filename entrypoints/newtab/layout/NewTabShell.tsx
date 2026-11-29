@@ -213,7 +213,7 @@ export default function NewTabShell(props: NewTabShellProps) {
                 ref={(element) => {
                     scrollRef = element;
                 }}
-                class="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-24 pt-60 no-scrollbar"
+                class="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-24 no-scrollbar"
             >
                 <div
                     ref={(element) => {
