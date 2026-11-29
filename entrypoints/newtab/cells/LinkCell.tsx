@@ -23,7 +23,7 @@ export default function LinkCell(props: { cell: LinkCellData; iconOnly?: boolean
             </span>
             {/* 拖拽期间整个网格只留图标，避免文字跟着漂浮。 */}
             <Show when={!props.iconOnly}>
-                <span class="block h-5 w-22.5 truncate text-xs font-medium leading-5 text-foreground">
+                <span class="block h-5 w-22.5 mt-2 truncate text-xs font-medium leading-5 text-foreground">
                     {props.cell.title}
                 </span>
             </Show>

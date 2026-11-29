@@ -9,14 +9,13 @@ import { createDefaultDashboard } from './defaults';
  *
  * 新标签页、设置页（导出/导入）都读写这一条，所以定义放在 lib 里。
  *
- * - 正式环境：`fallback` 给一页空白，`init` 不传 —— 首次打开不往存储里写任何东西。
- * - 开发环境：`init` 在存储为空时写入 `dev-seed.ts` 的种子数据。`import.meta.env.DEV`
- *   在正式构建里是字面量 `false`，这个动态 import 和整个 `dev-seed` 模块会被摇掉。
+ * - `init` 只在存储里还没有这一条时跑一次，种下 `defaults.ts` 的首屏预设；
+ *   之后用户删光 / 改掉都算他自己的数据，不会再被种回来。开发环境用的是
+ *   同一份数据，不再单独维护一份 dev 种子。
+ * - `fallback` 用于「读到了空值」这种异常情况，和首屏保持一致。
  */
 export const dashboardItem = storage.defineItem<DashboardData>('local:dashboard', {
-    init: import.meta.env.DEV
-        ? async () => (await import('./dev-seed')).createDevSeedDashboard()
-        : undefined,
+    init: () => createDefaultDashboard(),
     fallback: createDefaultDashboard(),
     version: 1,
 });
