@@ -1,6 +1,6 @@
 import { Show, createSignal, onSettled } from 'solid-js';
 
-import type { IconSource } from '@/types/dashboard';
+import type { IconSource, IconTransform } from '@/types/dashboard';
 
 import { peekIconCandidates } from '../icons/cache';
 import { resolveIconCandidates } from '../icons/resolve';
@@ -54,6 +54,88 @@ function SolidIcon(props: { color: string; text?: string; size: number }) {
     );
 }
 
+/** 图片本体，属性统一在这里，裁剪前后的两种结构都复用它。 */
+function RawImage(props: {
+    url: string;
+    style: string;
+    preview?: boolean;
+    onError?: () => void;
+}) {
+    return (
+        <img
+            src={props.url}
+            alt=""
+            class="block h-full w-full"
+            style={props.style}
+            referrerpolicy="no-referrer"
+            decoding="async"
+            loading={props.preview ? 'lazy' : 'eager'}
+            draggable={false}
+            onError={() => props.onError?.()}
+        />
+    );
+}
+
+/**
+ * 图标的唯一图片渲染点。
+ *
+ * 没裁剪过：`contain` 显示整张图，和以前一样。
+ * 裁剪过：把整块方形预览按裁剪框的倒数放大，再平移让裁剪框正好对上槽位；
+ * 图片本身还是 `cover` + 旋转 / 缩放。图标墙、剪裁对话框和 cell 用的都是这一套，
+ * 尺寸怎么变都不会走样。
+ */
+export function IconImage(props: {
+    url: string;
+    size: number;
+    transform?: IconTransform;
+    preview?: boolean;
+    onError?: () => void;
+}) {
+    const frame = () => `width: ${props.size}px; height: ${props.size}px;`;
+
+    /** 裁剪后的「放大后的整块预览」：裁剪框越小，这一层越大。 */
+    const stageStyle = () => {
+        const crop = props.transform?.crop;
+        const inner = props.size / (crop?.size ?? 1);
+        const offsetX = -(crop?.x ?? 0) * inner;
+        const offsetY = -(crop?.y ?? 0) * inner;
+
+        return `width: ${inner}px; height: ${inner}px; transform: translate(${offsetX}px, ${offsetY}px);`;
+    };
+
+    const imageStyle = () => {
+        const transform = props.transform;
+        if (!transform) return 'object-fit: contain;';
+
+        return `object-fit: cover; transform: rotate(${transform.rotate}deg) scale(${transform.scale});`;
+    };
+
+    return (
+        <span class="block overflow-hidden" style={frame()}>
+            <Show
+                when={props.transform}
+                fallback={
+                    <RawImage
+                        url={props.url}
+                        style="object-fit: contain;"
+                        preview={props.preview}
+                        onError={props.onError}
+                    />
+                }
+            >
+                <span class="block" style={stageStyle()}>
+                    <RawImage
+                        url={props.url}
+                        style={imageStyle()}
+                        preview={props.preview}
+                        onError={props.onError}
+                    />
+                </span>
+            </Show>
+        </span>
+    );
+}
+
 /**
  * 地址对应的站点图标。
  *
@@ -64,7 +146,13 @@ function SolidIcon(props: { color: string; text?: string; size: number }) {
  * 图片用 `<img>` 直接渲染，不经过 canvas，所以图标在第三方 CDN 上也不需要
  * CORS；同一地址换图时浏览器会命中自己的缓存。
  */
-function FaviconImage(props: { url?: string; src?: string; size: number; preview?: boolean }) {
+function FaviconImage(props: {
+    url?: string;
+    src?: string;
+    size: number;
+    preview?: boolean;
+    transform?: IconTransform;
+}) {
     const root = () => {
         const url = props.url ? parseWebUrl(props.url) : null;
         return url ? siteRoot(url) : null;
@@ -131,17 +219,11 @@ function FaviconImage(props: { url?: string; src?: string; size: number; preview
     return (
         <Show when={src()} fallback={<IconPlaceholder size={props.size} />}>
             {(value) => (
-                <img
-                    src={value()}
-                    alt=""
-                    width={props.size}
-                    height={props.size}
-                    class="block object-contain"
-                    style={`width: ${props.size}px; height: ${props.size}px;`}
-                    referrerpolicy="no-referrer"
-                    decoding="async"
-                    loading={props.preview ? 'lazy' : 'eager'}
-                    draggable={false}
+                <IconImage
+                    url={value()}
+                    size={props.size}
+                    transform={props.transform}
+                    preview={props.preview}
                     onError={advance}
                 />
             )}
@@ -167,8 +249,26 @@ export default function CellIcon(props: CellIconProps) {
     }
 
     if (icon?.kind === 'favicon') {
-        if (icon.url) return <FaviconImage src={icon.url} size={size()} preview={props.preview} />;
-        if (url) return <FaviconImage url={url} size={size()} preview={props.preview} />;
+        if (icon.url) {
+            return (
+                <FaviconImage
+                    src={icon.url}
+                    transform={icon.transform}
+                    size={size()}
+                    preview={props.preview}
+                />
+            );
+        }
+        if (url) {
+            return (
+                <FaviconImage
+                    url={url}
+                    transform={icon.transform}
+                    size={size()}
+                    preview={props.preview}
+                />
+            );
+        }
     }
 
     return <IconPlaceholder size={size()} />;

@@ -1,11 +1,16 @@
-import type {
-    Cell,
-    CustomCell,
-    DashboardData,
-    DashboardPage,
-    IconSource,
-    LinkCell,
-    WidgetCell,
+import {
+    ICON_CROP_MIN,
+    ICON_SCALE_MAX,
+    ICON_SCALE_MIN,
+    type Cell,
+    type CustomCell,
+    type DashboardData,
+    type DashboardPage,
+    type IconCrop,
+    type IconSource,
+    type IconTransform,
+    type LinkCell,
+    type WidgetCell,
 } from '@/types/dashboard';
 
 import { DEFAULT_CUSTOM_TEMPLATE, isCellKind } from './cell-kinds';
@@ -23,12 +28,43 @@ const LEGACY_TYPES = ['clock', 'link', 'note'] as const;
 
 type LegacyType = (typeof LEGACY_TYPES)[number];
 
+function normalizeCrop(value: unknown): IconCrop | undefined {
+    if (!isRecord(value)) return undefined;
+
+    const round = (input: number) => Math.round(input * 1000) / 1000;
+    const size = Math.min(1, Math.max(ICON_CROP_MIN, isNumber(value.size) ? value.size : 1));
+    const x = Math.min(1 - size, Math.max(0, isNumber(value.x) ? value.x : 0));
+    const y = Math.min(1 - size, Math.max(0, isNumber(value.y) ? value.y : 0));
+
+    return { x: round(x), y: round(y), size: round(size) };
+}
+
+function normalizeTransform(value: unknown): IconTransform | undefined {
+    if (!isRecord(value)) return undefined;
+
+    const rotate = ((Math.round(isNumber(value.rotate) ? value.rotate : 0) % 360) + 360) % 360;
+    const rawScale = isNumber(value.scale) ? value.scale : 1;
+    const scale = Math.min(
+        ICON_SCALE_MAX,
+        Math.max(ICON_SCALE_MIN, Math.round(rawScale * 100) / 100),
+    );
+    const crop = normalizeCrop(value.crop);
+
+    return { rotate, scale, ...(crop ? { crop } : {}) };
+}
+
 function normalizeIcon(value: unknown): IconSource | undefined {
     if (!isRecord(value)) return undefined;
 
     if (value.kind === 'favicon') {
         const url = typeof value.url === 'string' ? value.url.trim() : '';
-        return url ? { kind: 'favicon', url } : { kind: 'favicon' };
+        const transform = normalizeTransform(value.transform);
+
+        return {
+            kind: 'favicon',
+            ...(url ? { url } : {}),
+            ...(transform ? { transform } : {}),
+        };
     }
 
     if (value.kind === 'solid' && typeof value.color === 'string') {

@@ -1,4 +1,4 @@
-import { ChevronLeft, Link, Tag } from '@lucide/solid';
+import { ChevronLeft, Link, Pencil, Tag } from '@lucide/solid';
 import { For, Show, createSignal, onSettled } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
@@ -6,12 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import type { Cell, IconSource } from '@/types/dashboard';
+import type { Cell, IconSource, IconTransform } from '@/types/dashboard';
 
-import { readableTextColor } from '../cells/CellIcon';
+import { IconImage, readableTextColor } from '../cells/CellIcon';
 import { resolveIconCandidates } from '../icons/resolve';
 import type { IconCandidate } from '../icons/types';
 import { parseWebUrl } from '../icons/url';
+import IconCropDialog from './IconCropDialog';
 
 type IconTab = 'online' | 'solid' | 'upload';
 
@@ -63,6 +64,17 @@ function initialIconState(cell?: Cell): {
     return { tab: 'online', color: PALETTE[0], text: '', picked: null };
 }
 
+/** 编辑已有 cell 时，把它那张图标已经裁好的参数带上。 */
+function initialTransforms(cell?: Cell): Record<string, IconTransform> {
+    const icon = cell?.icon;
+
+    if (icon?.kind === 'favicon' && icon.url && icon.transform) {
+        return { [icon.url]: icon.transform };
+    }
+
+    return {};
+}
+
 /**
  * 抽屉里的「自定义添加 / 编辑图标」二级页面。
  *
@@ -79,6 +91,12 @@ export default function CustomIconPage(props: CustomIconPageProps) {
     const [color, setColor] = createSignal(initial.color);
     const [iconText, setIconText] = createSignal(initial.text);
     const [picked, setPicked] = createSignal<string | null>(initial.picked);
+    /** 每张候选图标各自的裁剪参数；没裁过的就没有条目。 */
+    const [transforms, setTransforms] = createSignal<Record<string, IconTransform>>(
+        initialTransforms(cell),
+    );
+    /** 正在剪裁的候选地址；`null` 表示对话框关着。 */
+    const [cropUrl, setCropUrl] = createSignal<string | null>(null);
 
     const [candidates, setCandidates] = createSignal<IconCandidate[]>([]);
     const [loading, setLoading] = createSignal(false);
@@ -108,9 +126,29 @@ export default function CustomIconPage(props: CustomIconPageProps) {
     const changeUrl = (value: string) => {
         setUrl(value);
         setPicked(null);
+        // 地址换了，候选图标也换了一批，旧的裁剪参数不再适用。
+        setTransforms({});
+        setCropUrl(null);
 
         window.clearTimeout(timer);
         timer = window.setTimeout(() => loadIcons(value), 400);
+    };
+
+    const openCrop = (value: string) => setCropUrl(value);
+
+    const closeCrop = () => setCropUrl(null);
+
+    const confirmCrop = (value: string, transform: IconTransform) => {
+        setTransforms((current) => ({ ...current, [value]: transform }));
+        // 剪裁完就选中这张：用户已经明确要它了。
+        setPicked(value);
+        setCropUrl(null);
+    };
+
+    /** 对话框打开时，把这张候选已有的裁剪参数交给它做初始值。 */
+    const cropValue = () => {
+        const target = cropUrl();
+        return target ? transforms()[target] : undefined;
     };
 
     onSettled(() => {
@@ -132,7 +170,12 @@ export default function CustomIconPage(props: CustomIconPageProps) {
         if (tab() === 'solid') {
             icon = { kind: 'solid', color: color(), text: iconText().trim() || undefined };
         } else if (tab() === 'online') {
-            icon = picked() ? { kind: 'favicon', url: picked()! } : { kind: 'favicon' };
+            const chosen = picked();
+            const transform = chosen ? transforms()[chosen] : undefined;
+
+            icon = chosen
+                ? { kind: 'favicon', url: chosen, ...(transform ? { transform } : {}) }
+                : { kind: 'favicon' };
         }
 
         props.onSubmit({
@@ -222,36 +265,38 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                             <div class="grid grid-cols-5 gap-2">
                                 <For each={candidates()}>
                                     {(candidate) => (
-                                        <button
-                                            type="button"
-                                            class={cn(
-                                                'grid aspect-square place-items-center rounded-xl border bg-foreground/5 transition-colors hover:bg-foreground/10',
-                                                picked() === candidate.url
-                                                    ? 'border-primary'
-                                                    : 'border-transparent',
-                                            )}
-                                            title={candidate.url}
-                                            onClick={() =>
-                                                setPicked(
+                                        <div class="group relative aspect-square">
+                                            <button
+                                                type="button"
+                                                class={cn(
+                                                    'relative grid h-full w-full place-items-center overflow-hidden rounded-xl border bg-foreground/5 transition-colors hover:bg-foreground/10 focus-visible:outline-none',
                                                     picked() === candidate.url
-                                                        ? null
-                                                        : candidate.url,
-                                                )
-                                            }
-                                        >
-                                            <img
-                                                src={candidate.url}
-                                                alt=""
-                                                class="size-7 object-contain"
-                                                referrerpolicy="no-referrer"
-                                                draggable={false}
-                                            />
-                                        </button>
+                                                        ? 'border-primary'
+                                                        : 'border-transparent',
+                                                )}
+                                                title={candidate.url}
+                                                aria-label={`剪裁图标 ${candidate.url}`}
+                                                onClick={() => openCrop(candidate.url)}
+                                            >
+                                                <IconImage
+                                                    url={candidate.url}
+                                                    size={44}
+                                                    transform={transforms()[candidate.url]}
+                                                />
+                                                {/*
+                                                 * 悬停提示：笔只是"这里能剪裁"的提示，不参与点击；
+                                                 * 点的是下面这个图标本身（整块都是按钮）。
+                                                 */}
+                                                <span class="pointer-events-none absolute inset-0 grid place-items-center text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                                                    <Pencil size={16} />
+                                                </span>
+                                            </button>
+                                        </div>
                                     )}
                                 </For>
                             </div>
                             <p class="mt-3 text-[11px] text-muted-foreground">
-                                不选的话，保存后按地址自动取图标。
+                                点图标可以剪裁并使用它；不选的话，保存后按地址自动取图标。
                             </p>
                         </Show>
                     </Show>
@@ -310,6 +355,13 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                     <p class="py-8 text-center text-xs text-muted-foreground">本地上传暂未支持</p>
                 </TabsContent>
             </Tabs>
+
+            <IconCropDialog
+                url={cropUrl()}
+                value={cropValue()}
+                onCancel={closeCrop}
+                onConfirm={confirmCrop}
+            />
         </div>
     );
 }

@@ -107,7 +107,12 @@ function NewTabView() {
             if (drawerMode() === null || event.button !== 0) return;
 
             const target = event.target;
-            if (target instanceof Element && target.closest('[data-cell-drawer]')) return;
+            if (!(target instanceof Element)) return;
+            if (target.closest('[data-cell-drawer]')) return;
+
+            // 只把"点在新标签页页面上"当成点外面：剪裁对话框、右键菜单这些浮层
+            // 都挂在 body 上，点它们不该顺手把抽屉关掉。
+            if (!target.closest('main')) return;
 
             closeDrawer();
         };
