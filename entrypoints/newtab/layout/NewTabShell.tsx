@@ -1,38 +1,34 @@
 import { Settings } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { animate } from 'animejs';
-import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
+import { For, Show, createEffect, createSignal, onSettled, type Accessor } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
+import { Carousel, CarouselContent, CarouselItem, CarouselViewport } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { resolveBackground } from '@/lib/background';
 import { openOptionsPage } from '@/lib/pages';
 import { useSettings } from '@/lib/use-settings';
 import type { ResolvedBackground } from '@/types/background';
+import type { DashboardPage } from '@/types/dashboard';
 
 /** 页码指示器两次“亮起”之间至少隔多久（毫秒）。 */
 const DOT_FLASH_INTERVAL = 200;
-
-interface ShellPage {
-    id: string;
-    title: string;
-}
+/** 翻页后多久内不再接受新的滚轮翻页（毫秒）。 */
+const WHEEL_LOCK_MS = 480;
 
 interface NewTabShellProps {
-    pages: readonly ShellPage[];
+    pages: readonly DashboardPage[];
     index: number;
-    direction: number;
     editing: boolean;
     onIndexChange: (index: number) => void;
     /** 编辑状态下点到 cell 以外的地方时调用（退出编辑）。 */
     onExitEditing: () => void;
-    children: JSX.Element;
+    /** 每一页的渲染函数。Carousel 需要所有 slide 同时挂载。 */
+    renderPage: (page: Accessor<DashboardPage>, index: Accessor<number>) => JSX.Element;
 }
 
 export default function NewTabShell(props: NewTabShellProps) {
     const { settings } = useSettings();
-    let scrollRef: HTMLDivElement | undefined;
-    let contentRef: HTMLDivElement | undefined;
     let wheelLocked = false;
     let dotsTimer: number | undefined;
     /** 页码指示器的最后一次“亮起”时间；滚轮事件一秒上百次，不必每个都重置计时器。 */
@@ -40,7 +36,8 @@ export default function NewTabShell(props: NewTabShellProps) {
 
     const [dotsVisible, setDotsVisible] = createSignal(false);
     let lastIndex = props.index;
-    let entered = false;
+    /** 每一页自己的滚动容器，按 page id 记，页序变化时不会串。 */
+    const scrollers = new Map<string, HTMLDivElement>();
 
     /**
      * 背景解析是异步的（必应要联网、上传图要读 IndexedDB），用一个代号丢掉过期结果，
@@ -77,7 +74,10 @@ export default function NewTabShell(props: NewTabShellProps) {
     const hasImage = () => !!background()?.url;
     const solidColor = () => background()?.color;
 
-    onSettled(() => () => disposeBackground?.());
+    onSettled(() => () => {
+        disposeBackground?.();
+        window.clearTimeout(dotsTimer);
+    });
 
     const flashDots = () => {
         const now = performance.now();
@@ -95,65 +95,50 @@ export default function NewTabShell(props: NewTabShellProps) {
         () => props.index,
         () => {
             const index = props.index;
-            const first = !entered;
-            if (!first && index === lastIndex) return;
+            if (index === lastIndex) return;
 
             lastIndex = index;
-            entered = true;
-
-            if (!first && scrollRef) scrollRef.scrollTop = 0;
-            if (contentRef) {
-                animate(contentRef, {
-                    opacity: [0, 1],
-                    x: [props.direction * 32, 0],
-                    duration: 420,
-                    ease: 'outCubic',
-                });
-            }
-            if (!first) flashDots();
+            // 进入新的一页时回到顶部：和以前每次翻页都从页首开始一致。
+            const scroller = scrollers.get(props.pages[index]?.id ?? '');
+            if (scroller) scroller.scrollTop = 0;
+            flashDots();
         },
     );
 
-    onSettled(() => {
-        const element = scrollRef;
-        if (!element) {
-            return () => window.clearTimeout(dotsTimer);
-        }
+    const goTo = (next: number) => {
+        if (next === props.index || next < 0 || next >= props.pages.length) return;
+        wheelLocked = true;
+        props.onIndexChange(next);
+        window.setTimeout(() => {
+            wheelLocked = false;
+        }, WHEEL_LOCK_MS);
+    };
 
-        const goTo = (next: number) => {
-            if (next === props.index || next < 0 || next >= props.pages.length) return;
-            wheelLocked = true;
-            props.onIndexChange(next);
-            window.setTimeout(() => {
-                wheelLocked = false;
-            }, 480);
-        };
+    /**
+     * 页面内容自己滚；滚到顶 / 底之后再翻页。
+     *
+     * Carousel 的原生滚动链会让"滚到边界"变成"再滚一点才吸附"，手感不确定，
+     * 所以这里照旧在边界处拦下滚轮、直接驱动受控的 `page`，翻页动画交给 Carousel。
+     */
+    const handleWheel = (event: WheelEvent) => {
+        if (Math.abs(event.deltaY) < 16) return;
+        flashDots();
 
-        const onWheel = (event: WheelEvent) => {
-            if (Math.abs(event.deltaY) < 16) return;
-            flashDots();
-            // 编辑状态下也能翻页：每一页都保持"cell 可删除"的编辑态。
-            if (wheelLocked) return;
+        const scroller = event.currentTarget as HTMLElement | null;
+        if (!scroller) return;
 
-            // 先让页面自己滚；滚到边界后再翻页。
-            const atTop = element.scrollTop <= 0;
-            const atBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 2;
+        const atTop = scroller.scrollTop <= 0;
+        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        const forward = event.deltaY > 0 && atBottom;
+        const backward = event.deltaY < 0 && atTop;
+        if (!forward && !backward) return;
 
-            if (event.deltaY > 0 && atBottom) {
-                event.preventDefault();
-                goTo(props.index + 1);
-            } else if (event.deltaY < 0 && atTop) {
-                event.preventDefault();
-                goTo(props.index - 1);
-            }
-        };
-
-        element.addEventListener('wheel', onWheel, { passive: false });
-        return () => {
-            element.removeEventListener('wheel', onWheel);
-            window.clearTimeout(dotsTimer);
-        };
-    });
+        // 边界处的滚轮一律吞掉：不这么做的话，翻页锁定期间事件会继续传给
+        // 外层 Carousel 的原生滚动，绕开上面的锁。
+        event.preventDefault();
+        if (wheelLocked) return;
+        goTo(props.index + (forward ? 1 : -1));
+    };
 
     const openSettings = () => {
         void openOptionsPage();
@@ -217,21 +202,38 @@ export default function NewTabShell(props: NewTabShellProps) {
                 </Button>
             </div>
 
-            <div
-                ref={(element) => {
-                    scrollRef = element;
+            <Carousel
+                aria-label="主页"
+                orientation="vertical"
+                page={props.index + 1}
+                defaultPage={props.index + 1}
+                onPageChange={(next) => {
+                    if (next - 1 !== props.index) props.onIndexChange(next - 1);
                 }}
-                class="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-24 no-scrollbar"
+                class="relative z-10 min-h-0 flex-1"
             >
-                <div
-                    ref={(element) => {
-                        contentRef = element;
-                    }}
-                    class="min-h-full"
-                >
-                    {props.children}
-                </div>
-            </div>
+                <CarouselViewport class="h-full no-scrollbar">
+                    <CarouselContent class="h-full">
+                        <For each={props.pages} keyed={(page) => page.id}>
+                            {(page, index) => (
+                                <CarouselItem aria-label={page().title} class="h-full">
+                                    <div
+                                        ref={(element) => {
+                                            const id = page().id;
+                                            if (element) scrollers.set(id, element);
+                                            else scrollers.delete(id);
+                                        }}
+                                        class="h-full overflow-y-auto overscroll-contain pb-24 no-scrollbar"
+                                        onWheel={handleWheel}
+                                    >
+                                        <div class="min-h-full">{props.renderPage(page, index)}</div>
+                                    </div>
+                                </CarouselItem>
+                            )}
+                        </For>
+                    </CarouselContent>
+                </CarouselViewport>
+            </Carousel>
 
             <Show when={settings().showPageDots && dotsVisible()}>
                 <div class="absolute inset-x-0 bottom-4 z-30 flex justify-center">

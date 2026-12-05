@@ -277,6 +277,8 @@ function SortableCell(props: SortableCellProps) {
             }}
             class="relative flex-none"
             style={style()}
+            /* 图标区不参与 Carousel 的鼠标拖拽翻页，否则会和 cell 的拖拽排序抢 pointerdown。 */
+            data-carousel-no-drag=""
             /* 编辑态标记：CSS 靠它让图标一起摆（见 assets/app.css 的 cell-wiggle）。 */
             data-cell-editing={props.editing ? '' : undefined}
         >

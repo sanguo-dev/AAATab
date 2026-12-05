@@ -40,7 +40,6 @@ export default function App() {
 function NewTabView() {
     const { data, setActivePage, addCell, updateCell, removeCell, reorderCell } = useDashboard();
     const { settings, ready } = useSettings();
-    const [direction, setDirection] = createSignal(1);
     const [editing, setEditing] = createSignal(false);
     const [zenOpen, setZenOpen] = createSignal(false);
 
@@ -190,14 +189,13 @@ function NewTabView() {
     const changePage = (next: number) => {
         const target = pages()[next];
         if (!target || target.id === data().activePageId) return;
-        setDirection(next > index() ? 1 : -1);
         setActivePage(target.id);
     };
 
     /** 删 cell：如果抽屉正开着这个 cell，一起关掉，别留一个已经不存在的对象。 */
-    const removeCellAndDrawer = (cellId: string) => {
+    const removeCellAndDrawer = (pageId: string, cellId: string) => {
         if (drawerCell()?.id === cellId) closeDrawer();
-        removeCell(page()!.id, cellId);
+        removeCell(pageId, cellId);
     };
 
     /** 从抽屉里点一个图标：作为 link cell 加到当前页。 */
@@ -271,19 +269,21 @@ function NewTabView() {
                     <NewTabShell
                         pages={pages()}
                         index={index()}
-                        direction={direction()}
                         editing={editing()}
                         onIndexChange={changePage}
                         onExitEditing={() => setEditing(false)}
-                    >
-                        <PageGrid
-                            page={page()!}
-                            editing={editing()}
-                            onReorderCell={(cellId, index) => reorderCell(page()!.id, cellId, index)}
-                            onRemoveCell={removeCellAndDrawer}
-                            onEditIcon={openEdit}
-                        />
-                    </NewTabShell>
+                        renderPage={(page) => (
+                            <PageGrid
+                                page={page()}
+                                editing={editing()}
+                                onReorderCell={(cellId, toIndex) =>
+                                    reorderCell(page().id, cellId, toIndex)
+                                }
+                                onRemoveCell={(cellId) => removeCellAndDrawer(page().id, cellId)}
+                                onEditIcon={openEdit}
+                            />
+                        )}
+                    />
                 </ContextMenuTrigger>
                 <ContextMenuContent>
                     <For each={GLOBAL_MENU}>
