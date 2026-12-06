@@ -10,6 +10,7 @@ import type {
 } from '@/types/settings';
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: 'system',
   displayName: '',
   showPageDots: true,
   background: { kind: 'default' },
@@ -139,6 +140,10 @@ export function normalizeSettings(value: unknown): Settings {
   const raw = isRecord(value) ? value : {};
 
   return {
+    language:
+      raw.language === 'zh-CN' || raw.language === 'en' || raw.language === 'system'
+        ? raw.language
+        : DEFAULT_SETTINGS.language,
     displayName:
       typeof raw.displayName === 'string' ? raw.displayName : DEFAULT_SETTINGS.displayName,
     showPageDots:

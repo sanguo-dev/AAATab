@@ -4,6 +4,7 @@ import { For, Show, createMemo, createSignal, onSettled } from 'solid-js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useI18n, type MessageKey } from '@/lib/i18n';
 import { GRID_CELL_SIZE } from '@/types/dashboard';
 import type { CatalogItem } from '@/types/drawer';
 import CellIcon from '../cells/CellIcon';
@@ -14,14 +15,20 @@ const FAVORITE_TAB = 'favorite';
 
 interface TabGroup {
     id: string;
-    title: string;
+    /** 分类页签用目录数据里的标题；「全部」「最受喜爱」只有 `titleKey`。 */
+    title?: string;
+    titleKey?: MessageKey;
     items: CatalogItem[];
 }
 
 /** 页签 = 「全部」+「最受喜爱」+ 各分类。 */
 const TAB_GROUPS: TabGroup[] = [
-    { id: ALL_TAB, title: '全部', items: ALL_ITEMS },
-    { id: FAVORITE_TAB, title: '最受喜爱', items: FAVORITE_ITEMS },
+    { id: ALL_TAB, titleKey: 'newtab.add.all', items: ALL_ITEMS },
+    {
+        id: FAVORITE_TAB,
+        titleKey: 'newtab.add.favorites',
+        items: FAVORITE_ITEMS,
+    },
     ...CATEGORIES.map((category) => ({
         id: category.id,
         title: category.title,
@@ -52,6 +59,7 @@ interface AddCellDrawerProps {
  * 滚动由图标网格自己负责（抽屉本身不滚），符合"抽屉不要滚动条"的约束。
  */
 export default function AddCellDrawer(props: AddCellDrawerProps) {
+    const { t } = useI18n();
     const [query, setQuery] = createSignal('');
     const [tab, setTab] = createSignal(ALL_TAB);
 
@@ -156,28 +164,29 @@ export default function AddCellDrawer(props: AddCellDrawerProps) {
     };
 
     return (
-        <div
-            class="flex min-h-0 flex-1 flex-col gap-6 p-4"
-            /* 抽屉里滚轮只归抽屉用，别传出去触发外壳的"滚到底翻页"。 */
-            onWheel={(event) => event.stopPropagation()}
-        >
+        <div class="flex min-h-0 flex-1 flex-col gap-6 p-4">
             <div class="grid grid-cols-2 gap-2">
                 <Button variant="outline" size="sm" onClick={props.onCustom}>
                     <Sparkles size={14} />
-                    自定义
+                    {t('newtab.add.custom')}
                 </Button>
                 {/* 添加到小组件还没做，先占位。 */}
-                <Button variant="outline" size="sm" disabled title="添加组件（待实现）">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    disabled
+                    title={t('newtab.add.addWidgetPending')}
+                >
                     <Plus size={14} />
-                    添加组件
+                    {t('newtab.add.addWidget')}
                 </Button>
             </div>
 
             <Input
                 value={query()}
                 onInput={(event) => setQuery(event.currentTarget.value)}
-                placeholder="搜索图标"
-                aria-label="搜索图标"
+                placeholder={t('newtab.add.searchIcons')}
+                aria-label={t('newtab.add.searchIconsAria')}
                 /* 组件默认聚焦是 3px ring，搜索框这里收细到 1px。 */
                 class="h-9 focus-visible:ring-1"
             />
@@ -212,7 +221,7 @@ export default function AddCellDrawer(props: AddCellDrawerProps) {
                                         window.setTimeout(() => applyCenter(group.id), 0);
                                     }}
                                 >
-                                    {group.title}
+                                    {group.titleKey ? t(group.titleKey) : group.title}
                                 </TabsTrigger>
                             )}
                         </For>
@@ -241,7 +250,7 @@ export default function AddCellDrawer(props: AddCellDrawerProps) {
                                     when={items().length > 0}
                                     fallback={
                                         <p class="px-1 py-6 text-center text-xs text-muted-foreground">
-                                            没有匹配的图标
+                                            {t('newtab.add.noIcons')}
                                         </p>
                                     }
                                 >
@@ -281,8 +290,8 @@ export default function AddCellDrawer(props: AddCellDrawerProps) {
                                                         href={item.url}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        title={`新标签打开 ${item.url}`}
-                                                        aria-label={`新标签打开 ${item.url}`}
+                                                        title={t('newtab.add.openInNewTab', item.url)}
+                                                        aria-label={t('newtab.add.openInNewTab', item.url)}
                                                     >
                                                         <Globe size={13} />
                                                     </a>

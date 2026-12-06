@@ -71,13 +71,16 @@ async function run<T>(
     });
 }
 
-/** 选文件之后先跑这个，返回给人看的错误文案；没问题返回 `undefined`。 */
-export function validateUpload(file: File): string | undefined {
-    if (file.size === 0) return '这个文件是空的';
-    if (file.size > MAX_UPLOAD_BYTES) return '图片太大了，请选 20MB 以内的';
+/** 选文件失败的原因；具体文案由页面层翻译。 */
+export type UploadProblem = 'empty' | 'tooLarge' | 'unsupportedType';
+
+/** 选文件之后先跑这个，返回错误码；没问题返回 `undefined`。 */
+export function validateUpload(file: File): UploadProblem | undefined {
+    if (file.size === 0) return 'empty';
+    if (file.size > MAX_UPLOAD_BYTES) return 'tooLarge';
     // 有的系统给不出 MIME，交给后面的图片解码去判断。
     if (file.type && !ACCEPTED_TYPES.has(file.type)) {
-        return '只支持 PNG / JPEG / WebP / GIF / AVIF';
+        return 'unsupportedType';
     }
     return undefined;
 }
@@ -85,7 +88,7 @@ export function validateUpload(file: File): string | undefined {
 /** 存一张图片，返回库里的 `ref`（写进设置的就是它）。 */
 export async function saveUpload(file: File): Promise<string> {
     const problem = validateUpload(file);
-    if (problem) throw new Error(problem);
+    if (problem) throw new Error(`invalid upload: ${problem}`);
 
     const ref = `upload-${crypto.randomUUID()}`;
     const record: UploadRecord = {

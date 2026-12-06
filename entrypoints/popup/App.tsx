@@ -1,9 +1,23 @@
 import { ExternalLink, Settings, Sparkles } from '@lucide/solid';
 
 import { Button } from '@/components/ui/button';
+import { I18nProvider, useI18n } from '@/lib/i18n';
 import { openNewTabPage, openOptionsPage } from '@/lib/pages';
+import { SettingsProvider } from '@/lib/use-settings';
 
 export default function App() {
+    return (
+        <SettingsProvider>
+            <I18nProvider>
+                <PopupView />
+            </I18nProvider>
+        </SettingsProvider>
+    );
+}
+
+function PopupView() {
+    const { t } = useI18n();
+
     const openNewTab = async () => {
         await openNewTabPage();
         window.close();
@@ -24,7 +38,7 @@ export default function App() {
             <div class="flex flex-col gap-2">
                 <Button size="sm" class="w-full justify-start" onClick={openNewTab}>
                     <ExternalLink size={16} />
-                    打开新标签页
+                    {t('popup.openNewTab')}
                 </Button>
                 <Button
                     variant="ghost"
@@ -33,12 +47,12 @@ export default function App() {
                     onClick={openSettings}
                 >
                     <Settings size={16} />
-                    设置
+                    {t('popup.settings')}
                 </Button>
             </div>
 
             <p class="mt-4 text-[0.7rem] leading-relaxed text-muted-foreground">
-                新标签页已启用 AAATab。
+                {t('popup.enabled')}
             </p>
         </main>
     );

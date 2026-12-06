@@ -44,12 +44,13 @@ Consequences:
 
 ## Local edits
 
-- the dialog close button's label is `关闭` instead of `Close`.
-- `drawer.tsx`'s `DrawerContent` no longer renders `<DrawerOverlay />` (the registry version
-  always does). The backdrop is a full-screen layer that covers the page and swallows
-  pointer events, which broke right-click and wheel scrolling while the drawer was open.
-  Render `<DrawerOverlay />` explicitly where a drawer really should dim the page.
-  Re-apply this after every `solidui-cli add --overwrite drawer`.
+- `dialog.tsx`'s `DialogContent` and `DialogFooter` take a `closeLabel` prop
+  (default `Close`) instead of hardcoding `关闭`; the app passes the translated label.
+- `drawer.tsx`'s `DrawerOverlay` carries the full-screen scrim itself
+  (`fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs`). The
+  registry version only sets `bg-black/10`, which relies on SDK styles this project does
+  not import. The drawer otherwise keeps the registry behavior: modal, outside press
+  closes it.
 
 Import paths need no edit: `components.json` declares the `@/` aliases, so the CLI rewrites
 `~/lib/utils` → `@/lib/utils` and `~/registry/ui/button` → `@/components/ui/button` on
@@ -61,9 +62,10 @@ install.
 npx solidui-cli@latest add --overwrite button card input label switch alert context-menu drawer dialog select textarea
 ```
 
-1. Re-apply the `关闭` label in `components/ui/dialog.tsx`.
-2. Run `bun run compile` and `bun run build`.
-3. Check the dialog, drawer, context menu and switch in a real browser.
+1. Re-apply the `closeLabel` prop in `components/ui/dialog.tsx`.
+2. Re-apply the `DrawerOverlay` scrim classes in `components/ui/drawer.tsx`.
+3. Run `bun run compile` and `bun run build`.
+4. Check the dialog, drawer, context menu and switch in a real browser.
 
 After a UI SDK beta bump, change `@ui-sdk/core` and `@ui-sdk/solid` together to the exact
 build listed in `apps/docs/src/registry/ui/_registry.ts` dependencies upstream.

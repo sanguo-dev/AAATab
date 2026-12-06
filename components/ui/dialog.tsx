@@ -47,9 +47,10 @@ type DialogContentProps = (Omit<
   class?: string
 }) & {
   showCloseButton?: boolean
+  closeLabel?: string
 }
 const DialogContent = (props: DialogContentProps) => {
-  const others = omit(props, "children", "showCloseButton")
+  const others = omit(props, "children", "showCloseButton", "closeLabel")
   return (
     <>
       <DialogOverlay />
@@ -83,7 +84,7 @@ const DialogContent = (props: DialogContentProps) => {
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
             </svg>
-            <span class="sr-only">关闭</span>
+            <span class="sr-only">{props.closeLabel ?? "Close"}</span>
           </SdkDialogClose>
         </Show>
       </SdkDialogContent>
@@ -102,9 +103,10 @@ type DialogFooterProps = (Omit<ComponentProps<"div">, "class"> & {
   class?: string
 }) & {
   showCloseButton?: boolean
+  closeLabel?: string
 }
 const DialogFooter = (props: DialogFooterProps) => {
-  const others = omit(props, "children", "showCloseButton")
+  const others = omit(props, "children", "showCloseButton", "closeLabel")
   return (
     <div
       data-slot="dialog-footer"
@@ -119,7 +121,7 @@ const DialogFooter = (props: DialogFooterProps) => {
         <SdkDialogClose
           render={(partProps) => <Button {...partProps} variant="outline" />}
         >
-          关闭
+          {props.closeLabel ?? "Close"}
         </SdkDialogClose>
       </Show>
     </div>

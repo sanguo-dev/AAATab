@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselViewport } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { resolveBackground } from '@/lib/background';
+import { useI18n } from '@/lib/i18n';
 import { openOptionsPage } from '@/lib/pages';
 import { useSettings } from '@/lib/use-settings';
 import type { ResolvedBackground } from '@/types/background';
@@ -29,6 +30,7 @@ interface NewTabShellProps {
 
 export default function NewTabShell(props: NewTabShellProps) {
     const { settings } = useSettings();
+    const { t } = useI18n();
     let wheelLocked = false;
     let dotsTimer: number | undefined;
     /** 页码指示器的最后一次“亮起”时间；滚轮事件一秒上百次，不必每个都重置计时器。 */
@@ -184,8 +186,8 @@ export default function NewTabShell(props: NewTabShellProps) {
             >
                 <Input
                     class="pointer-events-auto h-10 w-full max-w-xl bg-card/60 focus-visible:ring-1"
-                    placeholder="搜索"
-                    aria-label="搜索"
+                    placeholder={t('newtab.search')}
+                    aria-label={t('newtab.search')}
                 />
             </div>
 
@@ -194,8 +196,8 @@ export default function NewTabShell(props: NewTabShellProps) {
                     variant="ghost"
                     size="icon"
                     class="size-11 rounded-full border border-border bg-card/40 backdrop-blur-sm"
-                    title="设置"
-                    aria-label="打开设置"
+                    title={t('newtab.settingsTitle')}
+                    aria-label={t('newtab.openSettingsAria')}
                     onClick={openSettings}
                 >
                     <Settings size={20} />
@@ -203,7 +205,7 @@ export default function NewTabShell(props: NewTabShellProps) {
             </div>
 
             <Carousel
-                aria-label="主页"
+                aria-label={t('newtab.home')}
                 orientation="vertical"
                 page={props.index + 1}
                 defaultPage={props.index + 1}

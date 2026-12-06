@@ -7,30 +7,31 @@ import {
     ContextMenuItem,
     ContextMenuTrigger,
 } from '@/components/ui/context-menu';
+import { useI18n, type MessageKey } from '@/lib/i18n';
 import type { Cell, CellKind } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 
 interface CellMenuEntry {
     command: CellMenuCommand;
-    label: string;
+    labelKey: MessageKey;
     variant?: 'destructive';
 }
 
 /** 每种 cell 各自多出来的菜单项。 */
 const KIND_ENTRIES: Record<CellKind, CellMenuEntry[]> = {
     link: [
-        { command: 'open-current', label: '当前页打开' },
-        { command: 'open-new', label: '新标签打开' },
-        { command: 'edit-icon', label: '编辑图标' },
+        { command: 'open-current', labelKey: 'newtab.cell.openCurrent' },
+        { command: 'open-new', labelKey: 'newtab.cell.openNew' },
+        { command: 'edit-icon', labelKey: 'newtab.cell.editIcon' },
     ],
     // 小组件由系统渲染，没有链接可打开，也没有自己的图标可编辑。
     widget: [],
-    custom: [{ command: 'edit-icon', label: '编辑图标' }],
+    custom: [{ command: 'edit-icon', labelKey: 'newtab.cell.editIcon' }],
 };
 
 /** 通用菜单项：所有 cell 都有。 */
 const COMMON_ENTRIES: CellMenuEntry[] = [
-    { command: 'delete', label: '删除', variant: 'destructive' },
+    { command: 'delete', labelKey: 'newtab.cell.delete', variant: 'destructive' },
 ];
 
 /**
@@ -51,6 +52,8 @@ interface CellContextMenuProps {
  * 通用的 cell 右键菜单：内容来自 `buildCellMenu`，这里只负责把菜单项渲染出来。
  */
 export default function CellContextMenu(props: CellContextMenuProps) {
+    const { t } = useI18n();
+
     return (
         <ContextMenu>
             <ContextMenuTrigger
@@ -73,7 +76,7 @@ export default function CellContextMenu(props: CellContextMenuProps) {
                             variant={entry.variant}
                             onSelect={() => props.onCommand(entry.command)}
                         >
-                            {entry.label}
+                            {t(entry.labelKey)}
                         </ContextMenuItem>
                     )}
                 </For>

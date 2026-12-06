@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useI18n } from '@/lib/i18n';
 import { ACCENT_COLORS } from '@/lib/palette';
 import { parseWebUrl } from '@/lib/url';
 import { cn } from '@/lib/utils';
@@ -66,6 +67,7 @@ function initialTransforms(cell?: Cell): Record<string, IconTransform> {
  * 本地上传还没做。完成时只往上抛一个 draft，由页面层决定新建还是更新 cell。
  */
 export default function CustomIconPage(props: CustomIconPageProps) {
+    const { t } = useI18n();
     const cell = props.cell;
     const initial = initialIconState(cell);
 
@@ -163,27 +165,30 @@ export default function CustomIconPage(props: CustomIconPageProps) {
         }
 
         props.onSubmit({
-            title: title().trim() || parsed?.hostname || '未命名',
+            title: title().trim() || parsed?.hostname || t('common.unnamed'),
             url: value,
             icon,
         });
     };
 
     return (
-        <div
-            class="flex min-h-0 flex-1 flex-col p-4"
-            /* 抽屉里滚轮只归抽屉用，别传出去触发外壳的"滚到底翻页"。 */
-            onWheel={(event) => event.stopPropagation()}
-        >
+        <div class="flex min-h-0 flex-1 flex-col p-4">
             <div class="flex items-center gap-2">
-                <Button variant="ghost" size="icon-sm" aria-label="返回" onClick={props.onBack}>
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t('newtab.custom.back')}
+                    onClick={props.onBack}
+                >
                     <ChevronLeft size={16} />
                 </Button>
                 <span class="flex-1 truncate text-base font-medium">
-                    {props.mode === 'add' ? '自定义添加' : '编辑图标'}
+                    {props.mode === 'add'
+                        ? t('newtab.custom.addTitle')
+                        : t('newtab.drawer.editTitle')}
                 </span>
                 <Button size="sm" disabled={!canSubmit()} onClick={submit}>
-                    完成
+                    {t('newtab.custom.done')}
                 </Button>
             </div>
 
@@ -194,7 +199,7 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                         class="pl-8 focus-visible:ring-1"
                         value={url()}
                         placeholder="https://example.com"
-                        aria-label="链接地址"
+                        aria-label={t('newtab.custom.url')}
                         onInput={(event) => changeUrl(event.currentTarget.value)}
                     />
                 </div>
@@ -203,8 +208,8 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                     <Input
                         class="pl-8 focus-visible:ring-1"
                         value={title()}
-                        placeholder="名称"
-                        aria-label="名称"
+                        placeholder={t('newtab.custom.namePlaceholder')}
+                        aria-label={t('newtab.custom.name')}
                         onInput={(event) => setTitle(event.currentTarget.value)}
                     />
                 </div>
@@ -217,13 +222,13 @@ export default function CustomIconPage(props: CustomIconPageProps) {
             >
                 <TabsList class="w-full">
                     <TabsTrigger value="online" class="flex-1">
-                        在线图标
+                        {t('newtab.custom.onlineTab')}
                     </TabsTrigger>
                     <TabsTrigger value="solid" class="flex-1">
-                        纯色图标
+                        {t('newtab.custom.solidTab')}
                     </TabsTrigger>
                     <TabsTrigger value="upload" class="flex-1">
-                        本地上传
+                        {t('newtab.custom.uploadTab')}
                     </TabsTrigger>
                 </TabsList>
 
@@ -232,7 +237,7 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                         when={!loading()}
                         fallback={
                             <p class="py-8 text-center text-xs text-muted-foreground">
-                                正在查找图标…
+                                {t('newtab.custom.loading')}
                             </p>
                         }
                     >
@@ -241,8 +246,8 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                             fallback={
                                 <p class="py-8 text-center text-xs text-muted-foreground">
                                     {url().trim()
-                                        ? '没有找到图标，保存后会按地址自动解析'
-                                        : '输入地址后自动查找图标'}
+                                        ? t('newtab.custom.noIconsWithUrl')
+                                        : t('newtab.custom.noIconsNoUrl')}
                                 </p>
                             }
                         >
@@ -259,7 +264,7 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                                                         : 'border-transparent',
                                                 )}
                                                 title={candidate.url}
-                                                aria-label={`剪裁图标 ${candidate.url}`}
+                                                aria-label={t('newtab.custom.cropAria', candidate.url)}
                                                 onClick={() => openCrop(candidate.url)}
                                             >
                                                 <IconImage
@@ -280,7 +285,7 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                                 </For>
                             </div>
                             <p class="mt-3 text-[11px] text-muted-foreground">
-                                点图标可以剪裁并使用它；不选的话，保存后按地址自动取图标。
+                                {t('newtab.custom.hint')}
                             </p>
                         </Show>
                     </Show>
@@ -289,7 +294,9 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                 <TabsContent value="solid" class="min-h-0 flex-1 overflow-y-auto pt-4 scrollbar-thin">
                     <div class="flex flex-col gap-5">
                         <div class="flex flex-col gap-2">
-                            <Label class="text-xs text-muted-foreground">颜色</Label>
+                            <Label class="text-xs text-muted-foreground">
+                                {t('newtab.custom.color')}
+                            </Label>
                             <div class="flex flex-wrap gap-2">
                                 <For each={PALETTE}>
                                     {(value) => (
@@ -303,7 +310,7 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                                             )}
                                             style={`background: ${value}`}
                                             title={value}
-                                            aria-label={`颜色 ${value}`}
+                                            aria-label={t('newtab.custom.colorAria', value)}
                                             onClick={() => setColor(value)}
                                         />
                                     )}
@@ -312,13 +319,15 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                         </div>
 
                         <div class="flex flex-col gap-2">
-                            <Label class="text-xs text-muted-foreground">图标位文字</Label>
+                            <Label class="text-xs text-muted-foreground">
+                                {t('newtab.custom.iconText')}
+                            </Label>
                             <Input
                                 class="w-24 focus-visible:ring-1"
                                 value={iconText()}
                                 maxlength={2}
-                                placeholder="例如 G"
-                                aria-label="图标位文字"
+                                placeholder={t('newtab.custom.iconTextPlaceholder')}
+                                aria-label={t('newtab.custom.iconTextAria')}
                                 onInput={(event) => setIconText(event.currentTarget.value)}
                             />
                         </div>
@@ -330,13 +339,17 @@ export default function CustomIconPage(props: CustomIconPageProps) {
                             >
                                 {iconText().trim()}
                             </span>
-                            <span class="text-xs text-muted-foreground">预览</span>
+                            <span class="text-xs text-muted-foreground">
+                                {t('newtab.custom.preview')}
+                            </span>
                         </div>
                     </div>
                 </TabsContent>
 
                 <TabsContent value="upload" class="min-h-0 flex-1 overflow-y-auto pt-4 scrollbar-thin">
-                    <p class="py-8 text-center text-xs text-muted-foreground">本地上传暂未支持</p>
+                    <p class="py-8 text-center text-xs text-muted-foreground">
+                        {t('newtab.custom.uploadUnsupported')}
+                    </p>
                 </TabsContent>
             </Tabs>
 

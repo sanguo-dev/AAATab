@@ -10,6 +10,7 @@ import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
 import { isLinkCell } from '@/lib/dashboard/cell-kinds';
+import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/lib/use-settings';
 import { type Cell, type DashboardPage } from '@/types/dashboard';
@@ -359,6 +360,8 @@ interface DeleteBadgeProps {
 
 /** 编辑态的删除按钮：白色圆底、灰色减号。 */
 function DeleteBadge(props: DeleteBadgeProps) {
+    const { t } = useI18n();
+
     return (
         <Button
             data-cell-delete
@@ -369,7 +372,7 @@ function DeleteBadge(props: DeleteBadgeProps) {
                 'hover:bg-white hover:text-neutral-700',
                 props.class,
             )}
-            aria-label="删除 cell"
+            aria-label={t('newtab.cell.deleteAria')}
             onClick={(event) => {
                 event.stopPropagation();
                 props.onRemove();

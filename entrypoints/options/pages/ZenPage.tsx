@@ -3,32 +3,35 @@ import { Clock3, Eye, Moon } from '@lucide/solid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
+import { useI18n, type MessageKey } from '@/lib/i18n';
 import { ZEN_IDLE_LIMIT } from '@/lib/settings';
 import { useSettings } from '@/lib/use-settings';
-
-const idleLabel = (seconds: number) => (seconds <= 0 ? '关闭' : `${seconds} 秒`);
 
 const cardTitle =
     'flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground';
 
 interface SwitchRowProps {
-    label: string;
-    hint: string;
+    labelKey: MessageKey;
+    hintKey: MessageKey;
     checked: boolean;
     onChange: (checked: boolean) => void;
 }
 
 function SwitchRow(props: SwitchRowProps) {
+    const { t } = useI18n();
+
     return (
         <div class="flex items-center justify-between gap-6 py-1">
             <div class="flex flex-col gap-1">
-                <span class="text-sm font-medium text-foreground">{props.label}</span>
-                <span class="text-xs leading-relaxed text-muted-foreground">{props.hint}</span>
+                <span class="text-sm font-medium text-foreground">{t(props.labelKey)}</span>
+                <span class="text-xs leading-relaxed text-muted-foreground">
+                    {t(props.hintKey)}
+                </span>
             </div>
             <Switch
                 checked={props.checked}
                 onCheckedChange={props.onChange}
-                aria-label={props.label}
+                aria-label={t(props.labelKey)}
             />
         </div>
     );
@@ -36,6 +39,7 @@ function SwitchRow(props: SwitchRowProps) {
 
 export default function ZenPage() {
     const { settings, updateZen } = useSettings();
+    const { t } = useI18n();
     const zen = () => settings().zen;
 
     return (
@@ -44,22 +48,24 @@ export default function ZenPage() {
                 <CardHeader>
                     <CardTitle class={cardTitle}>
                         <Moon size={16} class="text-primary" />
-                        启动
+                        {t('options.zen.startCard')}
                     </CardTitle>
                 </CardHeader>
                 <CardContent class="flex flex-col gap-6">
                     <SwitchRow
-                        label="默认启动"
-                        hint="打开新标签页时直接进入禅模式，按 Esc 退出。"
+                        labelKey="options.zen.defaultOn"
+                        hintKey="options.zen.defaultOnHint"
                         checked={zen().defaultOn}
                         onChange={(defaultOn) => updateZen({ defaultOn })}
                     />
 
                     <div class="flex flex-col gap-2.5">
                         <div class="flex items-baseline justify-between gap-4">
-                            <span class="text-sm font-medium text-foreground">空闲自动进入</span>
+                            <span class="text-sm font-medium text-foreground">
+                                {t('options.zen.idle')}
+                            </span>
                             <span class="text-xs tabular-nums text-muted-foreground">
-                                {idleLabel(zen().idleSeconds)}
+                                {t('options.zen.idleSeconds', zen().idleSeconds)}
                             </span>
                         </div>
                         <Slider
@@ -67,14 +73,14 @@ export default function ZenPage() {
                             max={ZEN_IDLE_LIMIT.max}
                             step={ZEN_IDLE_LIMIT.step}
                             value={[zen().idleSeconds]}
-                            thumbLabels={['空闲秒数']}
+                            thumbLabels={[t('options.zen.idleAria')]}
                             onValueChange={(values) => {
                                 const next = values[0];
                                 if (typeof next === 'number') updateZen({ idleSeconds: next });
                             }}
                         />
                         <span class="text-xs leading-relaxed text-muted-foreground">
-                            主页超过这个时间没有操作就进入禅模式；0 表示不自动进入。
+                            {t('options.zen.idleHint')}
                         </span>
                     </div>
                 </CardContent>
@@ -84,32 +90,34 @@ export default function ZenPage() {
                 <CardHeader>
                     <CardTitle class={cardTitle}>
                         <Clock3 size={16} class="text-primary" />
-                        时间
+                        {t('options.zen.timeCard')}
                     </CardTitle>
                 </CardHeader>
                 <CardContent class="flex flex-col gap-6">
                     <div class="flex items-center justify-between gap-6 py-1">
                         <div class="flex flex-col gap-1">
-                            <span class="text-sm font-medium text-foreground">时间风格</span>
+                            <span class="text-sm font-medium text-foreground">
+                                {t('options.zen.clockStyle')}
+                            </span>
                             <span class="text-xs leading-relaxed text-muted-foreground">
-                                目前只有默认风格，更多风格以后再加。
+                                {t('options.zen.clockStyleHint')}
                             </span>
                         </div>
                         <span class="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-                            默认
+                            {t('options.zen.defaultStyle')}
                         </span>
                     </div>
 
                     <SwitchRow
-                        label="12 小时制"
-                        hint="关闭时为 24 小时制。"
+                        labelKey="options.zen.hour12"
+                        hintKey="options.zen.hour12Hint"
                         checked={zen().hour12}
                         onChange={(hour12) => updateZen({ hour12 })}
                     />
 
                     <SwitchRow
-                        label="显示秒"
-                        hint="时间后面带秒数。"
+                        labelKey="options.zen.showSeconds"
+                        hintKey="options.zen.showSecondsHint"
                         checked={zen().showSeconds}
                         onChange={(showSeconds) => updateZen({ showSeconds })}
                     />
@@ -120,25 +128,25 @@ export default function ZenPage() {
                 <CardHeader>
                     <CardTitle class={cardTitle}>
                         <Eye size={16} class="text-primary" />
-                        显示内容
+                        {t('options.zen.contentCard')}
                     </CardTitle>
                 </CardHeader>
                 <CardContent class="flex flex-col gap-5">
                     <SwitchRow
-                        label="显示时间"
-                        hint="禅模式中央的大号时间。"
+                        labelKey="options.zen.showTime"
+                        hintKey="options.zen.showTimeHint"
                         checked={zen().showTime}
                         onChange={(showTime) => updateZen({ showTime })}
                     />
                     <SwitchRow
-                        label="显示日期"
-                        hint="时间下方的日期和星期。"
+                        labelKey="options.zen.showDate"
+                        hintKey="options.zen.showDateHint"
                         checked={zen().showDate}
                         onChange={(showDate) => updateZen({ showDate })}
                     />
                     <SwitchRow
-                        label="显示问候语"
-                        hint="根据时间显示问候，并使用「常规」里设置的名字。"
+                        labelKey="options.zen.showGreeting"
+                        hintKey="options.zen.showGreetingHint"
                         checked={zen().showGreeting}
                         onChange={(showGreeting) => updateZen({ showGreeting })}
                     />

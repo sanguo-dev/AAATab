@@ -1,8 +1,7 @@
-import { Show, createSignal, onSettled } from 'solid-js';
+import { Show, createMemo, createSignal, onSettled } from 'solid-js';
 
+import { useI18n, type MessageKey } from '@/lib/i18n';
 import { useSettings } from '@/lib/use-settings';
-
-const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -18,21 +17,14 @@ function formatClock(date: Date, hour12: boolean, showSeconds: boolean): string 
     return `${head}:${tail}`;
 }
 
-const formatPeriod = (date: Date) => (date.getHours() < 12 ? '上午' : '下午');
-
-function formatDate(date: Date): string {
-    const weekday = WEEKDAYS[date.getDay()];
-    return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${weekday}`;
-}
-
-function greeting(hour: number): string {
-    if (hour < 5) return '夜深了';
-    if (hour < 9) return '早上好';
-    if (hour < 12) return '上午好';
-    if (hour < 14) return '中午好';
-    if (hour < 18) return '下午好';
-    if (hour < 23) return '晚上好';
-    return '夜深了';
+function greetingKey(hour: number): MessageKey {
+    if (hour < 5) return 'newtab.zen.greetings.lateNight';
+    if (hour < 9) return 'newtab.zen.greetings.morning';
+    if (hour < 12) return 'newtab.zen.greetings.forenoon';
+    if (hour < 14) return 'newtab.zen.greetings.noon';
+    if (hour < 18) return 'newtab.zen.greetings.afternoon';
+    if (hour < 23) return 'newtab.zen.greetings.evening';
+    return 'newtab.zen.greetings.lateNight';
 }
 
 /**
@@ -42,12 +34,30 @@ function greeting(hour: number): string {
  */
 export default function ZenMode(props: { onExit: () => void }) {
     const { settings } = useSettings();
+    const { locale, t } = useI18n();
     const [now, setNow] = createSignal(new Date());
 
     const zen = () => settings().zen;
+
+    const dateFormatter = createMemo(
+        () =>
+            new Intl.DateTimeFormat(locale(), {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long',
+            }),
+    );
+    const periodFormatter = createMemo(
+        () => new Intl.DateTimeFormat(locale(), { hour: 'numeric', hour12: true }),
+    );
+
+    const period = (date: Date) =>
+        periodFormatter().formatToParts(date).find((part) => part.type === 'dayPeriod')?.value;
+
     const greetingText = () => {
-        const name = settings().displayName.trim() || '朋友';
-        return `${greeting(now().getHours())}，${name}`;
+        const name = settings().displayName.trim() || t('common.friend');
+        return t('newtab.zen.greetingLine', t(greetingKey(now().getHours())), name);
     };
 
     onSettled(() => {
@@ -79,7 +89,7 @@ export default function ZenMode(props: { onExit: () => void }) {
             class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background/95 px-6 text-center backdrop-blur-3xl"
             role="dialog"
             aria-modal="true"
-            aria-label="禅模式"
+            aria-label={t('newtab.zen.ariaLabel')}
         >
             <Show when={zen().showGreeting}>
                 <p class="text-lg font-light text-muted-foreground">{greetingText()}</p>
@@ -89,7 +99,7 @@ export default function ZenMode(props: { onExit: () => void }) {
                 <div class="flex items-baseline justify-center gap-3">
                     <Show when={zen().hour12}>
                         <span class="text-2xl font-light text-muted-foreground">
-                            {formatPeriod(now())}
+                            {period(now())}
                         </span>
                     </Show>
                     <span class="bg-linear-to-b from-white to-blue-200 bg-clip-text font-extralight leading-none tracking-tighter text-transparent tabular-nums text-[clamp(3.5rem,15vw,9rem)]">
@@ -99,10 +109,14 @@ export default function ZenMode(props: { onExit: () => void }) {
             </Show>
 
             <Show when={zen().showDate}>
-                <p class="text-sm tracking-[0.18em] text-muted-foreground">{formatDate(now())}</p>
+                <p class="text-sm tracking-[0.18em] text-muted-foreground">
+                    {dateFormatter().format(now())}
+                </p>
             </Show>
 
-            <p class="absolute bottom-6 text-xs text-muted-foreground/50">按 Esc 退出禅模式</p>
+            <p class="absolute bottom-6 text-xs text-muted-foreground/50">
+                {t('newtab.zen.exitHint')}
+            </p>
         </div>
     );
 }

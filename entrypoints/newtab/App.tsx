@@ -1,5 +1,5 @@
 import { LayoutGrid } from '@lucide/solid';
-import { For, Show, createEffect, createMemo, createSignal, onSettled } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 
 import {
     ContextMenu,
@@ -13,6 +13,7 @@ import {
     DrawerHeader,
     DrawerTitle,
 } from '@/components/ui/drawer';
+import { I18nProvider, useI18n } from '@/lib/i18n';
 import { SettingsProvider, useSettings } from '@/lib/use-settings';
 import type { Cell, CellPatch } from '@/types/dashboard';
 import type { CatalogItem, CustomIconDraft } from '@/types/drawer';
@@ -30,9 +31,11 @@ import ZenMode from './ZenMode';
 export default function App() {
     return (
         <SettingsProvider>
-            <DashboardProvider>
-                <NewTabView />
-            </DashboardProvider>
+            <I18nProvider>
+                <DashboardProvider>
+                    <NewTabView />
+                </DashboardProvider>
+            </I18nProvider>
         </SettingsProvider>
     );
 }
@@ -40,8 +43,16 @@ export default function App() {
 function NewTabView() {
     const { data, setActivePage, addCell, updateCell, removeCell, reorderCell } = useDashboard();
     const { settings, ready } = useSettings();
+    const { t } = useI18n();
     const [editing, setEditing] = createSignal(false);
     const [zenOpen, setZenOpen] = createSignal(false);
+
+    createEffect(
+        () => t('newtab.title'),
+        (title) => {
+            document.title = title;
+        },
+    );
 
     /**
      * 抽屉由这一层持有：
@@ -152,32 +163,6 @@ function NewTabView() {
             closeDrawer();
         },
     );
-
-    /**
-     * 左键点抽屉外面关掉抽屉。
-     *
-     * 不能用 Drawer 的 `closeOnOutsidePress`：SDK 那套是靠在遮罩元素上判定的，
-     * 而我们已经把遮罩去掉了（它挡住整页、连右键都被吃掉），所以这里自己判。
-     * 只认主键：右键要看菜单，不能顺手把抽屉关掉。
-     */
-    onSettled(() => {
-        const onPointerDown = (event: PointerEvent) => {
-            if (drawerMode() === null || event.button !== 0) return;
-
-            const target = event.target;
-            if (!(target instanceof Element)) return;
-            if (target.closest('[data-cell-drawer]')) return;
-
-            // 只把"点在新标签页页面上"当成点外面：剪裁对话框、右键菜单这些浮层
-            // 都挂在 body 上，点它们不该顺手把抽屉关掉。
-            if (!target.closest('main')) return;
-
-            closeDrawer();
-        };
-
-        document.addEventListener('pointerdown', onPointerDown, true);
-        return () => document.removeEventListener('pointerdown', onPointerDown, true);
-    });
 
     /** 页 / 页号 / 当前页都是同一份数据的派生值，包成 memo 免得每次访问都重新 find。 */
     const pages = createMemo(() => data().pages);
@@ -292,7 +277,7 @@ function NewTabView() {
                                 disabled={entry.pending}
                                 onSelect={() => runCommand(entry.command)}
                             >
-                                {entry.label}
+                                {t(entry.labelKey)}
                             </ContextMenuItem>
                         )}
                     </For>
@@ -301,25 +286,19 @@ function NewTabView() {
 
             <Drawer
                 side="right"
-                /*
-                 * 非模态：页面照常可用——可以滚动、右键菜单（全局和 cell）都还在。
-                 * "左键点外面关闭"由上面的 document pointerdown 自己做（SDK 的
-                 * closeOnOutsidePress 依赖遮罩，这里没有遮罩）。
-                 */
-                modal={false}
                 open={drawerMode() !== null}
                 onOpenChange={(open) => {
                     if (!open) closeDrawer();
                 }}
             >
-                <DrawerContent data-cell-drawer="true" class="h-dvh max-h-dvh w-96 bg-background">
+                <DrawerContent class="h-dvh max-h-dvh w-96 bg-background">
                     <DrawerHeader class={drawerMode() === 'add' ? 'pb-2' : 'sr-only'}>
                         <DrawerTitle class="flex items-center gap-2">
                             {/* 28px 的占位和二级页面的返回键同宽，两个页面的标题才能对齐。 */}
                             <span class="grid size-7 place-items-center">
                                 <LayoutGrid size={16} class="text-muted-foreground" />
                             </span>
-                            <span>{drawerMode() === 'edit' ? '编辑图标' : '添加图标'}</span>
+                            <span>{drawerMode() === 'edit' ? t('newtab.drawer.editTitle') : t('newtab.drawer.addTitle')}</span>
                         </DrawerTitle>
                     </DrawerHeader>
 
@@ -336,7 +315,7 @@ function NewTabView() {
                             when={drawerCell()}
                             fallback={
                                 <div class="min-h-0 flex-1 p-4 text-sm text-muted-foreground">
-                                    这个 cell 已经不在了。
+                                    {t('newtab.drawer.missingCell')}
                                 </div>
                             }
                         >

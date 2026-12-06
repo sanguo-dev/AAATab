@@ -6,11 +6,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { resolveBackground } from '@/lib/background';
-import { errorMessage } from '@/lib/errors';
+import { useI18n, type MessageKey } from '@/lib/i18n';
 import { BACKGROUND_COLORS } from '@/lib/palette';
 import { parseWebUrl } from '@/lib/url';
 import { useSettings } from '@/lib/use-settings';
-import { MAX_UPLOAD_BYTES, pruneUploads, saveUpload, validateUpload } from '@/lib/uploads';
+import {
+    MAX_UPLOAD_BYTES,
+    pruneUploads,
+    saveUpload,
+    validateUpload,
+    type UploadProblem,
+} from '@/lib/uploads';
 import { cn } from '@/lib/utils';
 import type { BackgroundSource, ResolvedBackground } from '@/types/background';
 
@@ -19,16 +25,18 @@ type SourceKind = BackgroundSource['kind'];
 /** 预设色 = 主题里的深色 + 图标页那组强调色。 */
 const PALETTE = BACKGROUND_COLORS;
 
-const TABS: { value: SourceKind; label: string }[] = [
-    { value: 'default', label: '默认' },
-    { value: 'solid', label: '纯色' },
-    { value: 'bing', label: '必应' },
-    { value: 'url', label: '地址' },
-    { value: 'upload', label: '上传' },
+const TABS: { value: SourceKind; labelKey: MessageKey }[] = [
+    { value: 'default', labelKey: 'options.background.tabs.default' },
+    { value: 'solid', labelKey: 'options.background.tabs.solid' },
+    { value: 'bing', labelKey: 'options.background.tabs.bing' },
+    { value: 'url', labelKey: 'options.background.tabs.url' },
+    { value: 'upload', labelKey: 'options.background.tabs.upload' },
 ];
 
 export default function BackgroundPage() {
     const { settings, update } = useSettings();
+    const { t } = useI18n();
+    const maxMb = MAX_UPLOAD_BYTES / 1024 / 1024;
 
     const initial = settings().background;
     const [tab, setTab] = createSignal<SourceKind>(initial.kind);
@@ -108,10 +116,21 @@ export default function BackgroundPage() {
     const applyUrl = () => {
         const url = parseWebUrl(urlDraft());
         if (!url) {
-            setError('请填一个 http(s) 开头的图片地址');
+            setError(t('options.background.invalidUrl'));
             return;
         }
         apply({ kind: 'url', url: url.href });
+    };
+
+    const uploadProblemText = (problem: UploadProblem) => {
+        switch (problem) {
+            case 'empty':
+                return t('options.background.uploadEmpty');
+            case 'tooLarge':
+                return t('options.background.uploadTooLarge', maxMb);
+            case 'unsupportedType':
+                return t('options.background.uploadUnsupported');
+        }
     };
 
     const onFileChange = async (event: Event) => {
@@ -122,7 +141,7 @@ export default function BackgroundPage() {
 
         const problem = validateUpload(file);
         if (problem) {
-            setError(problem);
+            setError(uploadProblemText(problem));
             return;
         }
 
@@ -134,9 +153,10 @@ export default function BackgroundPage() {
             // 背景只有一个槽位：换新图时把库里的旧图清掉。
             await pruneUploads([ref]);
             apply({ kind: 'upload', ref });
-            setStatus(`已使用 ${file.name}`);
+            setStatus(t('options.background.usedFile', file.name));
         } catch (cause) {
-            setError(errorMessage(cause) ?? '上传失败');
+            console.error('[background] upload failed', cause);
+            setError(t('options.background.uploadFailed'));
         } finally {
             setBusy(false);
         }
@@ -152,7 +172,7 @@ export default function BackgroundPage() {
             <CardHeader>
                 <CardTitle class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                     <ImageIcon size={16} class="text-primary" />
-                    新标签页背景
+                    {t('options.background.cardTitle')}
                 </CardTitle>
             </CardHeader>
             <CardContent class="flex flex-col gap-4">
@@ -165,7 +185,7 @@ export default function BackgroundPage() {
                         <For each={TABS}>
                             {(item) => (
                                 <TabsTrigger value={item.value} class="flex-1">
-                                    {item.label}
+                                    {t(item.labelKey)}
                                 </TabsTrigger>
                             )}
                         </For>
@@ -173,7 +193,7 @@ export default function BackgroundPage() {
 
                     <TabsContent value="default" class="flex flex-col gap-3">
                         <p class="text-xs leading-relaxed text-muted-foreground">
-                            沿用内置的深色渐变背景，不做任何覆盖。
+                            {t('options.background.defaultHint')}
                         </p>
                     </TabsContent>
 
@@ -191,14 +211,14 @@ export default function BackgroundPage() {
                                         )}
                                         style={`background: ${color}`}
                                         title={color}
-                                        aria-label={`背景色 ${color}`}
+                                        aria-label={t('options.background.solidAria', color)}
                                         onClick={() => apply({ kind: 'solid', color })}
                                     />
                                 )}
                             </For>
                         </div>
                         <p class="text-[11px] text-muted-foreground">
-                            选中的颜色会铺满整个新标签页，cell 和搜索框浮在上面。
+                            {t('options.background.solidHint')}
                         </p>
                     </TabsContent>
 
@@ -208,15 +228,15 @@ export default function BackgroundPage() {
                             fallback={
                                 <p class="py-6 text-center text-xs text-muted-foreground">
                                     {settled()
-                                        ? '暂时取不到必应壁纸，稍后再试'
-                                        : '正在取今天的必应壁纸…'}
+                                        ? t('options.background.bingUnavailable')
+                                        : t('options.background.bingLoading')}
                                 </p>
                             }
                         >
                             <Preview url={resolved()!.url!} />
                         </Show>
                         <p class="text-[11px] leading-relaxed text-muted-foreground">
-                            每天自动换成必应首页的每日一图。图片下载一次后本地也留一份，断网时仍能显示。
+                            {t('options.background.bingHint')}
                         </p>
                         <Show when={resolved()?.copyright}>
                             <p class="text-[11px] leading-relaxed text-muted-foreground">
@@ -241,7 +261,7 @@ export default function BackgroundPage() {
                                 class="flex-1 focus-visible:ring-1"
                                 value={urlDraft()}
                                 placeholder="https://example.com/bg.jpg"
-                                aria-label="背景图片地址"
+                                aria-label={t('options.background.urlAria')}
                                 onInput={(event) => setUrlDraft(event.currentTarget.value)}
                                 onKeyDown={(event) => {
                                     if (event.key === 'Enter') applyUrl();
@@ -249,14 +269,14 @@ export default function BackgroundPage() {
                             />
                             <Button size="sm" onClick={applyUrl}>
                                 <Link2 size={16} />
-                                应用
+                                {t('common.apply')}
                             </Button>
                         </div>
                         <Show when={resolved()?.url}>
                             <Preview url={resolved()!.url!} />
                         </Show>
                         <p class="text-[11px] leading-relaxed text-muted-foreground">
-                            支持 http(s) 直链。图片同样会在本地留一份，地址失效时还能看到旧图。
+                            {t('options.background.urlHint')}
                         </p>
                     </TabsContent>
 
@@ -268,10 +288,10 @@ export default function BackgroundPage() {
                                 disabled={busy()}
                             >
                                 <Upload size={16} />
-                                选择图片
+                                {t('options.background.chooseImage')}
                             </Button>
                             <span class="text-[11px] text-muted-foreground">
-                                PNG / JPEG / WebP / GIF / AVIF，20MB 以内
+                                {t('options.background.imageTypes', maxMb)}
                             </span>
                         </div>
                         <input
@@ -289,8 +309,7 @@ export default function BackgroundPage() {
                             <Preview url={resolved()!.url!} />
                         </Show>
                         <p class="text-[11px] leading-relaxed text-muted-foreground">
-                            图片只存在这台设备上（IndexedDB），不上传、不联网。
-                            {` 单张上限 ${MAX_UPLOAD_BYTES / 1024 / 1024}MB。`}
+                            {t('options.background.uploadHint', maxMb)}
                         </p>
                     </TabsContent>
                 </Tabs>

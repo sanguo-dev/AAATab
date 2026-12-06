@@ -1,8 +1,9 @@
+import type { MessageKey } from '@/lib/i18n';
 import type { GlobalMenuCommand } from '@/types/menu';
 
 interface GlobalMenuEntry {
     command: GlobalMenuCommand;
-    label: string;
+    labelKey: MessageKey;
     /** 还没实现的功能：先占位，菜单里灰掉。 */
     pending?: boolean;
 }
@@ -12,11 +13,11 @@ interface GlobalMenuEntry {
  * `pending` 的项只占位，不可点。
  */
 export const GLOBAL_MENU: GlobalMenuEntry[] = [
-    { command: 'add-icon', label: '添加图标' },
-    { command: 'add-widget', label: '添加小组件', pending: true },
-    { command: 'random-wallpaper', label: '随机壁纸', pending: true },
-    { command: 'download-wallpaper', label: '下载壁纸', pending: true },
-    { command: 'edit-home', label: '编辑主页' },
-    { command: 'zen-mode', label: '禅模式' },
-    { command: 'search-icon', label: '搜索图标', pending: true },
+    { command: 'add-icon', labelKey: 'newtab.menu.addIcon' },
+    { command: 'add-widget', labelKey: 'newtab.menu.addWidget', pending: true },
+    { command: 'random-wallpaper', labelKey: 'newtab.menu.randomWallpaper', pending: true },
+    { command: 'download-wallpaper', labelKey: 'newtab.menu.downloadWallpaper', pending: true },
+    { command: 'edit-home', labelKey: 'newtab.menu.editHome' },
+    { command: 'zen-mode', labelKey: 'newtab.menu.zenMode' },
+    { command: 'search-icon', labelKey: 'newtab.menu.searchIcon', pending: true },
 ];

@@ -9,6 +9,19 @@ import { dashboardItem } from './storage';
 
 const APP_ID = 'AAATab';
 const BACKUP_KIND = 'dashboard';
+
+/** 备份解析失败的原因；具体文案由页面层翻译。 */
+export type BackupErrorCode = 'invalid-json' | 'missing-dashboard';
+
+export class BackupError extends Error {
+    readonly code: BackupErrorCode;
+
+    constructor(code: BackupErrorCode) {
+        super(code);
+        this.name = 'BackupError';
+        this.code = code;
+    }
+}
 /**
  * 备份文件自己的格式版本，和 `DashboardData.schemaVersion` 各管一层。
  *
@@ -83,13 +96,15 @@ export function parseBackup(text: string): ParsedBackup {
     try {
         parsed = JSON.parse(text);
     } catch {
-        throw new Error('文件不是合法的 JSON');
+        throw new BackupError('invalid-json');
     }
 
     const wrapper = isRecord(parsed) && parsed.kind === BACKUP_KIND ? parsed : null;
     const raw = wrapper ? wrapper.dashboard : parsed;
 
-    if (!isRecord(raw) || !Array.isArray(raw.pages)) throw new Error('文件里没有看板数据');
+    if (!isRecord(raw) || !Array.isArray(raw.pages)) {
+        throw new BackupError('missing-dashboard');
+    }
 
     const data = normalizeDashboard(raw);
     const settings = wrapper?.settings == null ? undefined : normalizeSettings(wrapper.settings);

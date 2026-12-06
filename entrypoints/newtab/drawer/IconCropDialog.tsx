@@ -9,6 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { useI18n } from '@/lib/i18n';
 import { clampIconCrop, clampIconScale } from '@/lib/icon-transform';
 import {
     ICON_CROP_MIN,
@@ -59,6 +60,7 @@ const pct = (value: number) => `${value * 100}%`;
  * 因为只按 90° 步进旋转，方形旋转后仍然铺满，不会露出空角。
  */
 export default function IconCropDialog(props: IconCropDialogProps) {
+    const { t } = useI18n();
     const [rotate, setRotate] = createSignal(0);
     const [scale, setScale] = createSignal(1);
     const [crop, setCrop] = createSignal<IconCrop>(FULL_CROP);
@@ -194,11 +196,11 @@ export default function IconCropDialog(props: IconCropDialogProps) {
                 if (!open) props.onCancel();
             }}
         >
-            <DialogContent class="gap-6 p-6 sm:max-w-104">
+            <DialogContent class="gap-6 p-6 sm:max-w-104" closeLabel={t('common.close')}>
                 <DialogHeader>
-                    <DialogTitle>图标剪裁</DialogTitle>
+                    <DialogTitle>{t('newtab.crop.title')}</DialogTitle>
                     <DialogDescription class="sr-only">
-                        拖动四角调整裁剪范围，拖动框内整体移动，点确定后应用到这张图标。
+                        {t('newtab.crop.description')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -267,19 +269,19 @@ export default function IconCropDialog(props: IconCropDialogProps) {
                 <div class="flex items-center justify-between gap-2">
                     <Button variant="outline" size="sm" onClick={spin}>
                         <RotateCw size={16} />
-                        旋转
+                        {t('newtab.crop.rotate')}
                     </Button>
 
                     <Button variant="ghost" size="sm" onClick={reset}>
                         <Undo2 size={16} />
-                        重置
+                        {t('newtab.crop.reset')}
                     </Button>
 
                     <div class="flex items-center gap-1">
                         <Button
                             variant="outline"
                             size="icon-sm"
-                            aria-label="缩小"
+                            aria-label={t('newtab.crop.zoomOut')}
                             disabled={scale() <= ICON_SCALE_MIN}
                             onClick={() => zoom(-ICON_SCALE_STEP)}
                         >
@@ -291,7 +293,7 @@ export default function IconCropDialog(props: IconCropDialogProps) {
                         <Button
                             variant="outline"
                             size="icon-sm"
-                            aria-label="放大"
+                            aria-label={t('newtab.crop.zoomIn')}
                             disabled={scale() >= ICON_SCALE_MAX}
                             onClick={() => zoom(ICON_SCALE_STEP)}
                         >
@@ -301,7 +303,7 @@ export default function IconCropDialog(props: IconCropDialogProps) {
 
                     <Button size="sm" onClick={confirm}>
                         <Check size={16} />
-                        确定
+                        {t('newtab.crop.confirm')}
                     </Button>
                 </div>
             </DialogContent>

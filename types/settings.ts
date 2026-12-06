@@ -1,4 +1,5 @@
 import type { BackgroundSource } from './background';
+import type { LanguagePreference } from './i18n';
 
 /** 主页格子的水平对齐：整行从左 / 居中 / 从右排。 */
 export type CellAlign = 'left' | 'center' | 'right';
@@ -41,6 +42,8 @@ export interface ZenSettings {
 }
 
 export interface Settings {
+  /** 界面语言；`system` 跟随浏览器 UI 语言。 */
+  language: LanguagePreference;
   /** Name shown in the greeting. Empty means "朋友". */
   displayName: string;
   showPageDots: boolean;

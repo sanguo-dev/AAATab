@@ -1,13 +1,14 @@
 import { Menu, Sparkles, X } from '@lucide/solid';
 import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import { For, Show, createSignal } from 'solid-js';
+import { For, Show, createEffect, createSignal } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
+import { useI18n, type MessageKey } from '@/lib/i18n';
 
 export interface SettingsTab {
     path: string;
-    label: string;
+    labelKey: MessageKey;
 }
 
 interface OptionsShellProps {
@@ -17,9 +18,19 @@ interface OptionsShellProps {
 
 export default function OptionsShell(props: OptionsShellProps) {
     const location = useLocation();
+    const { t } = useI18n();
     const [open, setOpen] = createSignal(false);
 
     const isActive = (path: string) => location.pathname === path;
+    const currentTab = () => props.tabs.find((tab) => tab.path === location.pathname);
+    const pageTitle = () => t(currentTab()?.labelKey ?? 'options.shell.settings');
+
+    createEffect(
+        () => t('options.title'),
+        (title) => {
+            document.title = title;
+        },
+    );
 
     return (
         <div class="min-h-screen bg-background text-foreground">
@@ -43,14 +54,14 @@ export default function OptionsShell(props: OptionsShellProps) {
                         variant="ghost"
                         size="icon-sm"
                         class="ml-auto lg:hidden"
-                        aria-label="关闭菜单"
+                        aria-label={t('options.shell.closeMenu')}
                         onClick={() => setOpen(false)}
                     >
                         <X size={18} />
                     </Button>
                 </div>
 
-                <nav class="mt-4 flex flex-col gap-1" aria-label="设置导航">
+                <nav class="mt-4 flex flex-col gap-1" aria-label={t('options.shell.navAria')}>
                     <For each={props.tabs}>
                         {(tab) => (
                             <a
@@ -63,7 +74,7 @@ export default function OptionsShell(props: OptionsShellProps) {
                                 aria-current={isActive(tab.path) ? 'page' : undefined}
                                 onClick={() => setOpen(false)}
                             >
-                                {tab.label}
+                                {t(tab.labelKey)}
                             </a>
                         )}
                     </For>
@@ -79,22 +90,19 @@ export default function OptionsShell(props: OptionsShellProps) {
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="打开菜单"
+                        aria-label={t('options.shell.openMenu')}
                         onClick={() => setOpen(true)}
                     >
                         <Menu size={18} />
                     </Button>
-                    <span class="text-sm font-medium">设置</span>
+                    <span class="text-sm font-medium">{t('options.shell.settings')}</span>
                 </header>
 
                 <main class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-10 sm:py-14">
                     <header class="mb-1">
-                        <h1 class="text-3xl font-semibold tracking-tight">
-                            {props.tabs.find((tab) => tab.path === location.pathname)?.label ??
-                                '设置'}
-                        </h1>
+                        <h1 class="text-3xl font-semibold tracking-tight">{pageTitle()}</h1>
                         <p class="mt-2 text-sm text-muted-foreground">
-                            自定义你的新标签页。修改会自动保存。
+                            {t('options.shell.subtitle')}
                         </p>
                     </header>
 
