@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { resolveBackground } from '@/lib/background';
 import { useI18n } from '@/lib/i18n';
 import { openOptionsPage } from '@/lib/pages';
-import { useSettings } from '@/lib/use-settings';
+import { useSettings } from '@/lib/useSettings';
 import type { ResolvedBackground } from '@/types/background';
 import type { DashboardPage } from '@/types/dashboard';
 
@@ -159,7 +159,6 @@ export default function NewTabShell(props: NewTabShellProps) {
                     style={`background-image: url("${background()!.url}")`}
                     aria-hidden="true"
                 />
-                {/* 图片上压一层暗色，保证 cell 文字和搜索框的可读性。 */}
                 <div class="pointer-events-none absolute inset-0 bg-background/55" aria-hidden="true" />
             </Show>
 

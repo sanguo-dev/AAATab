@@ -60,21 +60,17 @@ export type IconSource =
     | { kind: 'upload' };
 
 /**
- * cell 只有三种：
+ * cell 只有两种：
  * - `link`：一个链接，图标 + 标题，另有"当前页/新标签打开"；
- * - `widget`：系统提供的小组件，由 `widget` id 决定渲染什么，目前只有时间；
- * - `custom`：自定义 cell，由 `template` id 决定模板，未注册的 id 回退到默认模板。
+ * - `widget`：系统提供的小组件，由 `widget` id 决定渲染什么，目前只有时间。
  *
- * 具体的 id 列表和渲染实现分别放在 `lib/dashboard/cell-kinds.ts` 和
+ * 具体的 id 列表和渲染实现分别放在 `lib/dashboard/cellKinds.ts` 和
  * `entrypoints/newtab/cells/` 的注册表里；这里只定义存下来的形状。
  */
-export type CellKind = 'link' | 'widget' | 'custom';
+export type CellKind = 'link' | 'widget';
 
 /** 系统内置小组件 id，例如 `clock`。未实现的 id 会渲染占位，不会被丢弃。 */
 export type WidgetId = string;
-
-/** 自定义 cell 的模板 id。 */
-export type CustomTemplateId = string;
 
 export interface CellBase {
     id: string;
@@ -94,12 +90,7 @@ export interface WidgetCell extends CellBase {
     widget: WidgetId;
 }
 
-export interface CustomCell extends CellBase {
-    kind: 'custom';
-    template: CustomTemplateId;
-}
-
-export type Cell = LinkCell | WidgetCell | CustomCell;
+export type Cell = LinkCell | WidgetCell;
 
 export interface DashboardPage {
     id: string;
@@ -109,13 +100,11 @@ export interface DashboardPage {
 }
 
 export interface DashboardData {
-    /** 1 = 旧的 `tiles` + `type` 结构，2 = 当前的 `cells` + `kind` 结构。 */
-    schemaVersion: 2;
     activePageId: string;
     pages: DashboardPage[];
 }
 
-/** 改 cell 的通用字段；kind 专属字段（url/widget/template）在各自的编辑器里处理。 */
+/** 改 cell 的通用字段；kind 专属字段（url/widget）在各自的编辑器里处理。 */
 export interface CellPatch {
     title?: string;
     icon?: IconSource;

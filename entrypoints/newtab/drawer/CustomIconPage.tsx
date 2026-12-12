@@ -144,7 +144,7 @@ export default function CustomIconPage(props: CustomIconPageProps) {
 
     const canSubmit = () => {
         const valid = parseWebUrl(url().trim()) !== null;
-        // 添加必须有地址；编辑时只有链接 cell 才强制地址（自定义 cell 本来就没有）。
+        // 添加必须有地址；编辑时只对链接 cell 强制地址（小组件没有地址可填）。
         return props.mode === 'add' ? valid : cell?.kind === 'link' ? valid : true;
     };
 

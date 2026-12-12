@@ -9,7 +9,7 @@ import { resolveBackground } from '@/lib/background';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { BACKGROUND_COLORS } from '@/lib/palette';
 import { parseWebUrl } from '@/lib/url';
-import { useSettings } from '@/lib/use-settings';
+import { useSettings } from '@/lib/useSettings';
 import {
     MAX_UPLOAD_BYTES,
     pruneUploads,

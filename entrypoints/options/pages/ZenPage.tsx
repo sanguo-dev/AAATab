@@ -5,7 +5,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { ZEN_IDLE_LIMIT } from '@/lib/settings';
-import { useSettings } from '@/lib/use-settings';
+import { useSettings } from '@/lib/useSettings';
 
 const cardTitle =
     'flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground';

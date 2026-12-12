@@ -1,4 +1,4 @@
-import type { SystemWidgetId } from '@/lib/dashboard/cell-kinds';
+import type { SystemWidgetId } from '@/lib/dashboard/cellKinds';
 import type { WidgetDefinition } from '@/types/cells';
 
 import ClockWidget from './ClockWidget';

@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { DEFAULT_SETTINGS, LAYOUT_LIMITS, type LayoutNumberKey } from '@/lib/settings';
-import { useSettings } from '@/lib/use-settings';
+import { useSettings } from '@/lib/useSettings';
 import type { CellAlign, LayoutSettings } from '@/types/settings';
 
 const ALIGN_OPTIONS: { value: CellAlign; labelKey: MessageKey }[] = [

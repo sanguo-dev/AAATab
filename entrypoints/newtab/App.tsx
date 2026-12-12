@@ -14,19 +14,20 @@ import {
     DrawerTitle,
 } from '@/components/ui/drawer';
 import { I18nProvider, useI18n } from '@/lib/i18n';
-import { SettingsProvider, useSettings } from '@/lib/use-settings';
+import { SettingsProvider, useSettings } from '@/lib/useSettings';
 import type { Cell, CellPatch } from '@/types/dashboard';
 import type { CatalogItem, CustomIconDraft } from '@/types/drawer';
 import type { GlobalMenuCommand } from '@/types/menu';
 
-import { createCellId } from './dashboard/ids';
-import { DashboardProvider, useDashboard } from './dashboard/use-dashboard';
+import { DashboardProvider, useDashboard } from './dashboard/useDashboard';
 import AddCellDrawer from './drawer/AddCellDrawer';
 import CustomIconPage from './drawer/CustomIconPage';
-import { GLOBAL_MENU } from './global-menu';
+import { GLOBAL_MENU } from './globalMenu';
 import NewTabShell from './layout/NewTabShell';
 import PageGrid from './PageGrid';
 import ZenMode from './ZenMode';
+
+const createCellId = () => `cell-${crypto.randomUUID()}`;
 
 export default function App() {
     return (

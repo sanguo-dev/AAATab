@@ -40,7 +40,6 @@ const PRESET_CELLS: LinkCell[] = [
 ];
 
 const DEFAULT_DASHBOARD: DashboardData = {
-    schemaVersion: 2,
     activePageId: 'home',
     pages: [{ id: 'home', title: '第一页', cells: PRESET_CELLS }],
 };

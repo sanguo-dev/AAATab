@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 
+import { isRecord } from '@/lib/utils';
 import type { BackgroundSource } from '@/types/background';
 import type {
   CellAlign,
@@ -53,9 +54,6 @@ export type LayoutNumberKey = keyof typeof LAYOUT_LIMITS;
 
 /** 主页空闲多少秒后自动进入禅模式；0 表示关闭。 */
 export const ZEN_IDLE_LIMIT = { min: 0, max: 600, step: 10 } as const;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 /** 背景来源的轻量校验：只认已知 kind 和它必需的字段。 */
 function isBackgroundSource(value: unknown): value is BackgroundSource {

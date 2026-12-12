@@ -1,11 +1,10 @@
+import { normalizeDashboard } from '@/lib/dashboard/normalize';
+import { dashboardItem } from '@/lib/dashboard/storage';
 import { normalizeSettings, settingsItem } from '@/lib/settings';
+import { isRecord } from '@/lib/utils';
 import type { BackupSummary, ParsedBackup } from '@/types/backup';
 import type { DashboardData } from '@/types/dashboard';
 import type { Settings } from '@/types/settings';
-
-import { isRecord } from './guards';
-import { normalizeDashboard } from './normalize';
-import { dashboardItem } from './storage';
 
 const APP_ID = 'AAATab';
 const BACKUP_KIND = 'dashboard';
@@ -22,12 +21,8 @@ export class BackupError extends Error {
         this.code = code;
     }
 }
-/**
- * 备份文件自己的格式版本，和 `DashboardData.schemaVersion` 各管一层。
- *
- * v1 → v2：多了可选的 `settings`；v1 的备份仍然可以导入（只恢复看板）。
- */
-const BACKUP_VERSION = 2;
+/** 备份文件的格式版本。还没上线，当前就是第一版。 */
+const BACKUP_VERSION = 1;
 
 interface BackupFile {
     app: string;

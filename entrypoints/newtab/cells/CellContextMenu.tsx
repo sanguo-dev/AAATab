@@ -26,7 +26,6 @@ const KIND_ENTRIES: Record<CellKind, CellMenuEntry[]> = {
     ],
     // 小组件由系统渲染，没有链接可打开，也没有自己的图标可编辑。
     widget: [],
-    custom: [{ command: 'edit-icon', labelKey: 'newtab.cell.editIcon' }],
 };
 
 /** 通用菜单项：所有 cell 都有。 */

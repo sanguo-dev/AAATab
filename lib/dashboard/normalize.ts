@@ -1,7 +1,7 @@
-import { clampIconCrop, clampIconScale } from '@/lib/icon-transform';
+import { clampIconCrop, clampIconScale } from '@/lib/iconTransform';
+import { isRecord } from '@/lib/utils';
 import type {
     Cell,
-    CustomCell,
     DashboardData,
     DashboardPage,
     IconCrop,
@@ -11,18 +11,12 @@ import type {
     WidgetCell,
 } from '@/types/dashboard';
 
-import { DEFAULT_CUSTOM_TEMPLATE, isCellKind } from './cell-kinds';
+import { isCellKind } from './cellKinds';
 import { createDefaultDashboard } from './defaults';
 import { clampRect } from './grid';
-import { isRecord } from './guards';
 
 const isNumber = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value);
-
-/** 旧结构里的 `type` 字段。 */
-const LEGACY_TYPES = ['clock', 'link', 'note'] as const;
-
-type LegacyType = (typeof LEGACY_TYPES)[number];
 
 const round3 = (input: number) => Math.round(input * 1000) / 1000;
 
@@ -106,54 +100,28 @@ function widgetCell(base: CellBaseFields, widget: unknown): WidgetCell {
     return { ...base, kind: 'widget', widget: typeof widget === 'string' && widget ? widget : 'clock' };
 }
 
-function customCell(base: CellBaseFields, template: unknown): CustomCell {
-    return {
-        ...base,
-        kind: 'custom',
-        template:
-            typeof template === 'string' && template.length > 0 ? template : DEFAULT_CUSTOM_TEMPLATE,
-    };
-}
-
 function normalizeCell(value: unknown): Cell | null {
     if (!isRecord(value)) return null;
 
     const base = normalizeBase(value);
     if (!base) return null;
 
-    // 当前结构：kind 决定分支。
-    if (isCellKind(value.kind)) {
-        if (value.kind === 'link') return linkCell(base, value.url);
-        if (value.kind === 'widget') return widgetCell(base, value.widget);
-        return customCell(base, value.template);
-    }
+    // 不认识的 kind（包括已移除的 `custom`）直接丢掉，不猜。
+    if (!isCellKind(value.kind)) return null;
 
-    // 旧结构：type 迁移到 kind。
-    const legacy = LEGACY_TYPES.find((type) => type === value.type) as LegacyType | undefined;
-    switch (legacy) {
-        case 'link':
-            return linkCell(base, value.url);
-        case 'clock':
-            return widgetCell(base, 'clock');
-        case 'note':
-            return customCell(base, DEFAULT_CUSTOM_TEMPLATE);
-        default:
-            return null;
-    }
+    return value.kind === 'link' ? linkCell(base, value.url) : widgetCell(base, value.widget);
 }
 
 function normalizePage(value: unknown): DashboardPage | null {
     if (!isRecord(value)) return null;
     if (typeof value.id !== 'string' || typeof value.title !== 'string') return null;
-
-    // 旧数据把数组存在 `tiles` 里。
-    const raw = Array.isArray(value.cells) ? value.cells : Array.isArray(value.tiles) ? value.tiles : [];
+    if (!Array.isArray(value.cells)) return null;
 
     return {
         id: value.id,
         title: value.title,
         icon: normalizeIcon(value.icon),
-        cells: raw.map(normalizeCell).filter((cell): cell is Cell => cell !== null),
+        cells: value.cells.map(normalizeCell).filter((cell): cell is Cell => cell !== null),
     };
 }
 
@@ -171,7 +139,6 @@ export function normalizeDashboard(value: unknown): DashboardData {
     const activePageId = pages.some((page) => page.id === requestedActive) ? requestedActive : pages[0]!.id;
 
     return {
-        schemaVersion: 2,
         activePageId,
         pages,
     };

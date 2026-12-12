@@ -3,7 +3,7 @@ import { ExternalLink, Settings, Sparkles } from '@lucide/solid';
 import { Button } from '@/components/ui/button';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { openNewTabPage, openOptionsPage } from '@/lib/pages';
-import { SettingsProvider } from '@/lib/use-settings';
+import { SettingsProvider } from '@/lib/useSettings';
 
 export default function App() {
     return (

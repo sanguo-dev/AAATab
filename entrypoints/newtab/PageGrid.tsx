@@ -9,10 +9,10 @@ import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
 import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
-import { isLinkCell } from '@/lib/dashboard/cell-kinds';
+import { isLinkCell } from '@/lib/dashboard/cellKinds';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { useSettings } from '@/lib/use-settings';
+import { useSettings } from '@/lib/useSettings';
 import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 import type { CellAlign } from '@/types/settings';

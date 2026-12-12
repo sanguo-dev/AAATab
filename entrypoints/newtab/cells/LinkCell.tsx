@@ -1,6 +1,6 @@
 import { Show } from 'solid-js';
 
-import { useSettings } from '@/lib/use-settings';
+import { useSettings } from '@/lib/useSettings';
 import { GRID_CELL_SIZE, type LinkCell as LinkCellData } from '@/types/dashboard';
 
 import CellIcon from './CellIcon';
