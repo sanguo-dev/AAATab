@@ -42,7 +42,7 @@ export default function App() {
 }
 
 function NewTabView() {
-    const { data, setActivePage, addCell, updateCell, removeCell, reorderCell } = useDashboard();
+    const { data, setActivePage, addCell, updateCell, removeCell, setCells } = useDashboard();
     const { settings, ready } = useSettings();
     const { t } = useI18n();
     const [editing, setEditing] = createSignal(false);
@@ -262,9 +262,7 @@ function NewTabView() {
                             <PageGrid
                                 page={page()}
                                 editing={editing()}
-                                onReorderCell={(cellId, toIndex) =>
-                                    reorderCell(page().id, cellId, toIndex)
-                                }
+                                onReorder={(cells) => setCells(page().id, cells)}
                                 onRemoveCell={(cellId) => removeCellAndDrawer(page().id, cellId)}
                                 onEditIcon={openEdit}
                             />

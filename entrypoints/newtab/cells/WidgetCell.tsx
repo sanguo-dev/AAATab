@@ -7,7 +7,7 @@ import { resolveWidget } from '../widgets';
  * widget 类 cell：只负责按 widget id 找到系统小组件并渲染。
  * 未知 id 渲染占位，数据不会因为少一个实现而消失。
  */
-export default function WidgetCell(props: { cell: WidgetCellData; iconOnly?: boolean }) {
+export default function WidgetCell(props: { cell: WidgetCellData }) {
     const { t } = useI18n();
     // widget id 在 cell 生命周期内不变，所以这里取一次就够。
     const definition = resolveWidget(props.cell.widget);
@@ -27,5 +27,5 @@ export default function WidgetCell(props: { cell: WidgetCellData; iconOnly?: boo
     }
 
     const Widget = definition.component;
-    return <Widget cell={props.cell} iconOnly={props.iconOnly} />;
+    return <Widget cell={props.cell} />;
 }

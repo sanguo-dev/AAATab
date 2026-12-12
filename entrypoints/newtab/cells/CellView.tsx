@@ -8,15 +8,8 @@ import WidgetCell from './WidgetCell';
  * - `link` → `LinkCell`
  * - `widget` → `WidgetCell`（系统小组件，按 id 查注册表）
  */
-export default function CellView(props: { cell: Cell; iconOnly?: boolean }) {
+export default function CellView(props: { cell: Cell }) {
     const cell = props.cell;
 
-    // 「只显示图标」只对真的有图标的 cell 生效；没有图标就保持原样。
-    const iconOnly = () => !!props.iconOnly && !!cell.icon;
-
-    return cell.kind === 'link' ? (
-        <LinkCell cell={cell} iconOnly={iconOnly()} />
-    ) : (
-        <WidgetCell cell={cell} iconOnly={iconOnly()} />
-    );
+    return cell.kind === 'link' ? <LinkCell cell={cell} /> : <WidgetCell cell={cell} />;
 }

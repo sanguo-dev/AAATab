@@ -29,7 +29,7 @@ interface DashboardStore {
     resizeCell: (pageId: string, cellId: string, rect: GridRect) => void;
     addCell: (pageId: string, cell: Cell) => void;
     removeCell: (pageId: string, cellId: string) => void;
-    reorderCell: (pageId: string, cellId: string, toIndex: number) => void;
+    setCells: (pageId: string, cells: readonly Cell[]) => void;
     addPage: (page: DashboardPage) => void;
     removePage: (pageId: string) => void;
     movePage: (pageId: string, toIndex: number) => void;
@@ -163,18 +163,9 @@ export function DashboardProvider(props: { children: JSX.Element }) {
         replaceCells(pageId, (cells) => cells.filter((cell) => cell.id !== cellId));
     };
 
-    const reorderCell = (pageId: string, cellId: string, toIndex: number) => {
-        replacePage(pageId, (page) => {
-            const from = page.cells.findIndex((cell) => cell.id === cellId);
-            const to = Math.max(0, Math.min(toIndex, page.cells.length - 1));
-            if (from < 0 || from === to) return page;
-
-            const cells = [...page.cells];
-            const [cell] = cells.splice(from, 1);
-            cells.splice(to, 0, cell!);
-
-            return { ...page, cells };
-        });
+    /** 拖拽排序落定：Sortable 直接给排好序的整页 cell 数组。 */
+    const setCells = (pageId: string, cells: readonly Cell[]) => {
+        replaceCells(pageId, () => cells);
     };
 
     const addPage = (page: DashboardPage) => {
@@ -255,7 +246,7 @@ export function DashboardProvider(props: { children: JSX.Element }) {
         resizeCell,
         addCell,
         removeCell,
-        reorderCell,
+        setCells,
         addPage,
         removePage,
         movePage,
