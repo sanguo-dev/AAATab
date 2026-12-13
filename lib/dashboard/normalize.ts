@@ -1,5 +1,4 @@
-import { clampIconCrop, clampIconScale } from '@/lib/iconTransform';
-import { isRecord } from '@/lib/utils';
+import { clampIconCrop, clampIconScale, isRecord } from '@/lib/utils';
 import type {
     Cell,
     DashboardData,

@@ -14,7 +14,7 @@ import {
     DrawerTitle,
 } from '@/components/ui/drawer';
 import { I18nProvider, useI18n } from '@/lib/i18n';
-import { SettingsProvider, useSettings } from '@/lib/useSettings';
+import { SettingsProvider, useSettings } from '@/lib/settings';
 import type { Cell, CellPatch } from '@/types/dashboard';
 import type { CatalogItem, CustomIconDraft } from '@/types/drawer';
 import type { GlobalMenuCommand } from '@/types/menu';

@@ -10,7 +10,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useI18n } from '@/lib/i18n';
-import { clampIconCrop, clampIconScale } from '@/lib/iconTransform';
+import { clampIconCrop, clampIconScale } from '@/lib/utils';
 import {
     ICON_CROP_MIN,
     ICON_ROTATE_STEP,

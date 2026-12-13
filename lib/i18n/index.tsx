@@ -9,7 +9,7 @@ import type { JSX } from '@solidjs/web';
 import { createContext, createEffect, createMemo, useContext, type Accessor } from 'solid-js';
 import { browser } from 'wxt/browser';
 
-import { useSettings } from '@/lib/useSettings';
+import { useSettings } from '@/lib/settings';
 import type { LanguagePreference, Locale } from '@/types/i18n';
 
 import { en } from './dictionaries/en';

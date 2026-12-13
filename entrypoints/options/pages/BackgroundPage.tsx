@@ -8,8 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { resolveBackground } from '@/lib/background';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { BACKGROUND_COLORS } from '@/lib/palette';
-import { parseWebUrl } from '@/lib/url';
-import { useSettings } from '@/lib/useSettings';
+import { parseWebUrl } from '@/lib/net';
+import { useSettings } from '@/lib/settings';
 import {
     MAX_UPLOAD_BYTES,
     pruneUploads,

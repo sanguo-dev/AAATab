@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useI18n } from '@/lib/i18n';
 import { ACCENT_COLORS } from '@/lib/palette';
-import { parseWebUrl } from '@/lib/url';
+import { parseWebUrl } from '@/lib/net';
 import { cn } from '@/lib/utils';
 import type { Cell, IconSource, IconTransform } from '@/types/dashboard';
 import type { CustomIconDraft } from '@/types/drawer';

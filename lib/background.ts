@@ -2,10 +2,8 @@ import { storage } from 'wxt/utils/storage';
 
 import type { BackgroundSource, ResolvedBackground } from '@/types/background';
 
-import { createBlobUrl } from './blob';
-import { fetchWithTimeout } from './http';
-import { readUpload } from './uploads';
-import { parseWebUrl } from './url';
+import { fetchWithTimeout, parseWebUrl } from './net';
+import { createBlobUrl, readUpload } from './uploads';
 
 /**
  * 背景解析：把设置里存的「来源」变成渲染层能直接用的颜色 / 图片地址。

@@ -1,14 +1,14 @@
 import { Settings } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, createSignal, onSettled, type Accessor } from 'solid-js';
+import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselViewport } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { resolveBackground } from '@/lib/background';
 import { useI18n } from '@/lib/i18n';
-import { openOptionsPage } from '@/lib/pages';
-import { useSettings } from '@/lib/useSettings';
+import { useSettings } from '@/lib/settings';
 import type { ResolvedBackground } from '@/types/background';
 import type { DashboardPage } from '@/types/dashboard';
 
@@ -143,7 +143,7 @@ export default function NewTabShell(props: NewTabShellProps) {
     };
 
     const openSettings = () => {
-        void openOptionsPage();
+        void browser.tabs.create({ url: browser.runtime.getURL('/options.html') });
     };
 
     return (

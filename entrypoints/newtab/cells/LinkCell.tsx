@@ -1,4 +1,4 @@
-import { useSettings } from '@/lib/useSettings';
+import { useSettings } from '@/lib/settings';
 import { GRID_CELL_SIZE, type LinkCell as LinkCellData } from '@/types/dashboard';
 
 import CellIcon from './CellIcon';

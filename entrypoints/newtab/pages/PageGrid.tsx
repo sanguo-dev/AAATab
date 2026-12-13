@@ -7,7 +7,7 @@ import { Sortable, SortableItem } from '@/components/ui/sortable';
 import { isLinkCell } from '@/lib/dashboard/cellKinds';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { useSettings } from '@/lib/useSettings';
+import { useSettings } from '@/lib/settings';
 import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 import type { CellAlign } from '@/types/settings';

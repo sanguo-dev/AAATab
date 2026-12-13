@@ -1,5 +1,4 @@
-import { fetchWithTimeout } from '@/lib/http';
-import { parseWebUrl } from '@/lib/url';
+import { fetchWithTimeout, parseWebUrl } from '@/lib/net';
 import type { IconCandidate } from '@/types/icons';
 
 import { readIconCandidates, writeIconCandidates } from './cache';

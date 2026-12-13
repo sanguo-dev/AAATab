@@ -1,7 +1,7 @@
 import { Show, createSignal, onSettled } from 'solid-js';
 
 import yangUrl from '@/assets/yang.png';
-import { parseWebUrl } from '@/lib/url';
+import { parseWebUrl } from '@/lib/net';
 import type { IconSource, IconTransform } from '@/types/dashboard';
 
 import { peekIconCandidates } from '../icons/cache';

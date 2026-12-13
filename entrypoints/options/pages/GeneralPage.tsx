@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useI18n } from '@/lib/i18n';
-import { useSettings } from '@/lib/useSettings';
+import { useSettings } from '@/lib/settings';
 
 export default function GeneralPage() {
     const { settings, update } = useSettings();

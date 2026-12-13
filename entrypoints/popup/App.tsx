@@ -1,9 +1,9 @@
 import { ExternalLink, Settings, Sparkles } from '@lucide/solid';
+import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
 import { I18nProvider, useI18n } from '@/lib/i18n';
-import { openNewTabPage, openOptionsPage } from '@/lib/pages';
-import { SettingsProvider } from '@/lib/useSettings';
+import { SettingsProvider } from '@/lib/settings';
 
 export default function App() {
     return (
@@ -18,13 +18,8 @@ export default function App() {
 function PopupView() {
     const { t } = useI18n();
 
-    const openNewTab = async () => {
-        await openNewTabPage();
-        window.close();
-    };
-
-    const openSettings = async () => {
-        await openOptionsPage();
+    const openPage = async (path: '/newtab.html' | '/options.html') => {
+        await browser.tabs.create({ url: browser.runtime.getURL(path) });
         window.close();
     };
 
@@ -36,7 +31,11 @@ function PopupView() {
             </header>
 
             <div class="flex flex-col gap-2">
-                <Button size="sm" class="w-full justify-start" onClick={openNewTab}>
+                <Button
+                    size="sm"
+                    class="w-full justify-start"
+                    onClick={() => openPage('/newtab.html')}
+                >
                     <ExternalLink size={16} />
                     {t('popup.openNewTab')}
                 </Button>
@@ -44,7 +43,7 @@ function PopupView() {
                     variant="ghost"
                     size="sm"
                     class="w-full justify-start"
-                    onClick={openSettings}
+                    onClick={() => openPage('/options.html')}
                 >
                     <Settings size={16} />
                     {t('popup.settings')}

@@ -8,8 +8,6 @@
 
 import type { UploadHandle } from '@/types/uploads';
 
-import { createBlobUrl } from '@/lib/blob';
-
 const DB_NAME = 'aaatab';
 const DB_VERSION = 1;
 const STORE = 'uploads';
@@ -102,6 +100,12 @@ export async function saveUpload(file: File): Promise<string> {
 
     await run('readwrite', (store) => store.put(record));
     return ref;
+}
+
+/** 把一段二进制包成 `blob:` 地址；用完必须调 `dispose` 释放，否则会一直占着内存。 */
+export function createBlobUrl(blob: Blob): UploadHandle {
+    const url = URL.createObjectURL(blob);
+    return { url, dispose: () => URL.revokeObjectURL(url) };
 }
 
 /** 读一张图片，返回可以直接塞进 CSS / `<img>` 的地址。 */
