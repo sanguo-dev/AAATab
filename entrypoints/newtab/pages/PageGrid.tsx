@@ -11,18 +11,10 @@ import { useSettings } from '@/lib/settings';
 import type { WidgetGrid } from '@/types/cells';
 import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
-import type { CellAlign } from '@/types/settings';
 
 import CellContextMenu from '../cells/CellContextMenu';
 import CellView from '../cells/CellView';
 import { resolveWidget } from '../widgets';
-
-/** 对齐设置 → grid 的 justify-content。 */
-const JUSTIFY: Record<CellAlign, string> = {
-    left: 'start',
-    center: 'center',
-    right: 'end',
-};
 
 /** 没有声明 grid 的组件，以及所有 link cell。 */
 const DEFAULT_GRID: WidgetGrid = { w: 1, h: 1 };
@@ -86,7 +78,7 @@ export default function PageGrid(props: PageGridProps) {
                 onValueChange={(cells) => props.onReorder(cells)}
                 orientation="grid"
                 class="grid w-full"
-                style={`justify-content: ${JUSTIFY[layout().align]}; gap: ${layout().gap}px; grid-template-columns: repeat(auto-fit, ${layout().cellSize}px); grid-auto-rows: ${layout().cellSize}px;`}
+                style={`gap: ${layout().gap}px; grid-template-columns: repeat(auto-fit, ${layout().cellSize}px); grid-auto-rows: ${layout().cellSize}px;`}
             >
                 {(cell) => (
                     <GridCell

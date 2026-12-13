@@ -5,9 +5,10 @@ import { storage } from 'wxt/utils/storage';
 import { isRecord } from '@/lib/utils';
 import type { BackgroundSource } from '@/types/background';
 import type {
-  CellAlign,
   LayoutSettings,
+  PageRailSide,
   Settings,
+  SettingsIconCorner,
   ZenClockStyle,
   ZenSettings,
 } from '@/types/settings';
@@ -15,10 +16,10 @@ import type {
 export const DEFAULT_SETTINGS: Settings = {
   language: 'system',
   displayName: '',
-  showPageDots: true,
+  settingsIconCorner: 'bottom-left',
+  pageRailSide: 'right',
   background: { kind: 'default' },
   layout: {
-    align: 'left',
     cellSize: 120,
     gap: 12,
     paddingX: 100,
@@ -43,19 +44,39 @@ export const DEFAULT_SETTINGS: Settings = {
  *   所以下限只看标题字号（12px × 0.8 ≈ 10px），再小就不好认了；
  * - `paddingTop` 下限 120：顶部那条留给搜索框，搜索框高 40、垂直居中，
  *   再小就没空间了；
- * - `paddingX` / `gap` 只影响排布，不设下限以外的约束。
+ * - `paddingX` 下限 100：主页左右至少各留 100px，再小格子和页面边缘就贴上了；
+ * - `gap` 只影响排布，不设下限以外的约束。
  */
 export const LAYOUT_LIMITS = {
   cellSize: { min: 96, max: 200, step: 4 },
   gap: { min: 0, max: 48, step: 2 },
-  paddingX: { min: 0, max: 400, step: 4 },
+  paddingX: { min: 100, max: 400, step: 4 },
   paddingTop: { min: 120, max: 600, step: 4 },
 } as const;
 
 export type LayoutNumberKey = keyof typeof LAYOUT_LIMITS;
 
+/** 设置图标可停的四个角，同时也是存储校验的白名单。 */
+export const SETTINGS_ICON_CORNERS: readonly SettingsIconCorner[] = [
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+];
+
+/** 页面栏可停的两侧，同时也是存储校验的白名单。 */
+export const PAGE_RAIL_SIDES: readonly PageRailSide[] = ['left', 'right'];
+
 /** 主页空闲多少秒后自动进入禅模式；0 表示关闭。 */
 export const ZEN_IDLE_LIMIT = { min: 0, max: 600, step: 10 } as const;
+
+function isSettingsIconCorner(value: unknown): value is SettingsIconCorner {
+  return SETTINGS_ICON_CORNERS.includes(value as SettingsIconCorner);
+}
+
+function isPageRailSide(value: unknown): value is PageRailSide {
+  return PAGE_RAIL_SIDES.includes(value as PageRailSide);
+}
 
 /** 背景来源的轻量校验：只认已知 kind 和它必需的字段。 */
 function isBackgroundSource(value: unknown): value is BackgroundSource {
@@ -95,11 +116,7 @@ export function normalizeLayout(value: unknown): LayoutSettings {
     return Math.min(max, Math.max(min, Math.round(next)));
   };
 
-  const align: CellAlign =
-    raw.align === 'center' || raw.align === 'right' ? raw.align : DEFAULT_SETTINGS.layout.align;
-
   return {
-    align,
     cellSize: read('cellSize'),
     gap: read('gap'),
     paddingX: read('paddingX'),
@@ -146,10 +163,12 @@ export function normalizeSettings(value: unknown): Settings {
         : DEFAULT_SETTINGS.language,
     displayName:
       typeof raw.displayName === 'string' ? raw.displayName : DEFAULT_SETTINGS.displayName,
-    showPageDots:
-      typeof raw.showPageDots === 'boolean'
-        ? raw.showPageDots
-        : DEFAULT_SETTINGS.showPageDots,
+    settingsIconCorner: isSettingsIconCorner(raw.settingsIconCorner)
+      ? raw.settingsIconCorner
+      : DEFAULT_SETTINGS.settingsIconCorner,
+    pageRailSide: isPageRailSide(raw.pageRailSide)
+      ? raw.pageRailSide
+      : DEFAULT_SETTINGS.pageRailSide,
     background: isBackgroundSource(raw.background)
       ? raw.background
       : DEFAULT_SETTINGS.background,

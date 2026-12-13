@@ -1,21 +1,24 @@
-import { Eye, LayoutGrid, RotateCcw, Ruler } from '@lucide/solid';
+import { PanelRight, RotateCcw, Ruler } from '@lucide/solid';
 import { For } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useI18n, type MessageKey } from '@/lib/i18n';
-import { DEFAULT_SETTINGS, LAYOUT_LIMITS, type LayoutNumberKey } from '@/lib/settings';
+import {
+    DEFAULT_SETTINGS,
+    LAYOUT_LIMITS,
+    PAGE_RAIL_SIDES,
+    type LayoutNumberKey,
+} from '@/lib/settings';
 import { useSettings } from '@/lib/settings';
-import type { CellAlign, LayoutSettings } from '@/types/settings';
+import type { LayoutSettings, PageRailSide } from '@/types/settings';
 
-const ALIGN_OPTIONS: { value: CellAlign; labelKey: MessageKey }[] = [
-    { value: 'left', labelKey: 'options.layout.alignLeft' },
-    { value: 'center', labelKey: 'options.layout.alignCenter' },
-    { value: 'right', labelKey: 'options.layout.alignRight' },
-];
+const RAIL_SIDE_LABELS: Record<PageRailSide, MessageKey> = {
+    left: 'options.layout.railLeft',
+    right: 'options.layout.railRight',
+};
 
 interface NumberField {
     key: LayoutNumberKey;
@@ -61,36 +64,6 @@ export default function LayoutPage() {
             <Card>
                 <CardHeader>
                     <CardTitle class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                        <LayoutGrid size={16} class="text-primary" />
-                        {t('options.layout.alignCard')}
-                    </CardTitle>
-                </CardHeader>
-                <CardContent class="flex flex-col gap-3">
-                    <Tabs
-                        value={settings().layout.align}
-                        onValueChange={(value) => {
-                            if (value) updateLayout({ align: value as CellAlign });
-                        }}
-                    >
-                        <TabsList class="w-full">
-                            <For each={ALIGN_OPTIONS}>
-                                {(option) => (
-                                    <TabsTrigger value={option.value} class="flex-1">
-                                        {t(option.labelKey)}
-                                    </TabsTrigger>
-                                )}
-                            </For>
-                        </TabsList>
-                    </Tabs>
-                    <p class="text-xs leading-relaxed text-muted-foreground">
-                        {t('options.layout.alignHint')}
-                    </p>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                         <Ruler size={16} class="text-primary" />
                         {t('options.layout.sizeCard')}
                     </CardTitle>
@@ -130,26 +103,32 @@ export default function LayoutPage() {
             <Card>
                 <CardHeader>
                     <CardTitle class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                        <Eye size={16} class="text-primary" />
-                        {t('options.layout.pageCard')}
+                        <PanelRight size={16} class="text-primary" />
+                        {t('options.layout.railCard')}
                     </CardTitle>
                 </CardHeader>
-                <CardContent>
-                    <div class="flex items-center justify-between gap-6 py-1">
-                        <div class="flex flex-col gap-1">
-                            <span class="text-sm font-medium text-foreground">
-                                {t('options.layout.showPageDots')}
-                            </span>
-                            <span class="text-xs leading-relaxed text-muted-foreground">
-                                {t('options.layout.showPageDotsHint')}
-                            </span>
-                        </div>
-                        <Switch
-                            checked={settings().showPageDots}
-                            onCheckedChange={(showPageDots) => update({ showPageDots })}
-                            aria-label={t('options.layout.showPageDotsAria')}
-                        />
-                    </div>
+                <CardContent class="flex flex-col gap-3">
+                    <Tabs
+                        value={settings().pageRailSide}
+                        onValueChange={(value) => {
+                            if (value === 'left' || value === 'right') {
+                                update({ pageRailSide: value });
+                            }
+                        }}
+                    >
+                        <TabsList class="w-full">
+                            <For each={PAGE_RAIL_SIDES}>
+                                {(value) => (
+                                    <TabsTrigger value={value} class="flex-1">
+                                        {t(RAIL_SIDE_LABELS[value])}
+                                    </TabsTrigger>
+                                )}
+                            </For>
+                        </TabsList>
+                    </Tabs>
+                    <p class="text-xs leading-relaxed text-muted-foreground">
+                        {t('options.layout.railHint')}
+                    </p>
                 </CardContent>
             </Card>
 

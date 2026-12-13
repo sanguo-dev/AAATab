@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/drawer';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { SettingsProvider, useSettings } from '@/lib/settings';
-import type { Cell, CellPatch } from '@/types/dashboard';
+import type { Cell, CellPatch, DashboardPage } from '@/types/dashboard';
 import type { CatalogItem, CustomIconDraft } from '@/types/drawer';
 import type { GlobalMenuCommand } from '@/types/menu';
 
@@ -42,7 +42,8 @@ export default function App() {
 }
 
 function NewTabView() {
-    const { data, setActivePage, addCell, updateCell, removeCell, setCells } = useDashboard();
+    const { data, setActivePage, addPage, addCell, updateCell, removeCell, setCells } =
+        useDashboard();
     const { settings, ready } = useSettings();
     const { t } = useI18n();
     const [editing, setEditing] = createSignal(false);
@@ -178,6 +179,27 @@ function NewTabView() {
         setActivePage(target.id);
     };
 
+    /**
+     * 页面栏底部的「+」：新建一页并切过去。
+     *
+     * 标题按「第 N 页」自动编号，跳过已有同名页面；以后有改名功能可以再改。
+     */
+    const addPageFromRail = () => {
+        const existing = pages();
+        const titles = new Set(existing.map((page) => page.title));
+        let number = existing.length + 1;
+        while (titles.has(t('newtab.rail.pageName', number))) number += 1;
+
+        const page: DashboardPage = {
+            id: `page-${crypto.randomUUID()}`,
+            title: t('newtab.rail.pageName', number),
+            cells: [],
+        };
+
+        addPage(page);
+        setActivePage(page.id);
+    };
+
     /** 删 cell：如果抽屉正开着这个 cell，一起关掉，别留一个已经不存在的对象。 */
     const removeCellAndDrawer = (pageId: string, cellId: string) => {
         if (drawerCell()?.id === cellId) closeDrawer();
@@ -255,6 +277,7 @@ function NewTabView() {
                         index={index()}
                         editing={editing()}
                         onIndexChange={changePage}
+                        onAddPage={addPageFromRail}
                         onExitEditing={() => setEditing(false)}
                         renderPage={(page) => (
                             <PageGrid

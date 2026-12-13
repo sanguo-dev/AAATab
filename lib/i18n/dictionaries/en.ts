@@ -26,6 +26,12 @@ export const en: Messages = {
         settingsTitle: 'Settings',
         openSettingsAria: 'Open settings',
 
+        rail: {
+            ariaLabel: 'Page rail',
+            add: 'Add page',
+            pageName: (number: number) => `Page ${number}`,
+        },
+
         menu: {
             addIcon: 'Add icon',
             addWidget: 'Add widget',
@@ -139,6 +145,13 @@ export const en: Messages = {
             nameLabel: 'Your name',
             namePlaceholder: 'friend',
             nameHint: 'When empty, the new tab page and Zen mode call you "friend".',
+            iconCardTitle: 'Settings icon',
+            cornerTopLeft: 'Top left',
+            cornerTopRight: 'Top right',
+            cornerBottomLeft: 'Bottom left',
+            cornerBottomRight: 'Bottom right',
+            iconHint:
+                'The settings icon sits in one corner of the home page, bottom left by default; it stays translucent and becomes clear on hover.',
         },
 
         language: {
@@ -184,12 +197,6 @@ export const en: Messages = {
         },
 
         layout: {
-            alignCard: 'Alignment',
-            alignLeft: 'Left',
-            alignCenter: 'Center',
-            alignRight: 'Right',
-            alignHint:
-                "Controls whether the row of cells starts from the left, center, or right; it's most obvious when the last row isn't full.",
             sizeCard: 'Size and spacing',
             cellSize: 'Cell size',
             gap: 'Gap',
@@ -197,13 +204,15 @@ export const en: Messages = {
             paddingTop: 'Top distance',
             cellSizeHint: 'The side length of one cell; icons and titles inside scale with it.',
             gapHint: 'The horizontal and vertical distance between adjacent cells.',
-            paddingXHint: 'The distance between the cell area and the left and right edges of the page.',
+            paddingXHint:
+                'The distance between the cell area and the left and right edges of the page, at least 100px.',
             paddingTopHint:
                 'The distance from the top of the page to the cell area; also the height of the strip that holds the search box.',
-            pageCard: 'Page',
-            showPageDots: 'Show page indicator',
-            showPageDotsHint: 'Briefly shows the page indicator at the bottom when you scroll or switch pages.',
-            showPageDotsAria: 'Show page indicator',
+            railCard: 'Page rail',
+            railLeft: 'Left',
+            railRight: 'Right',
+            railHint:
+                'The page rail sits on one side of the new tab page. It stays hidden and slides out when the pointer reaches that side; click an icon to switch pages, or the button at the bottom to add one.',
             reset: 'Reset to defaults',
             autoSaveHint: 'Changes are saved automatically; open new tab pages update too.',
         },

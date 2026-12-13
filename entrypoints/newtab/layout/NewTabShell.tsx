@@ -9,19 +9,31 @@ import { Input } from '@/components/ui/input';
 import { resolveBackground } from '@/lib/background';
 import { useI18n } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
+import { cn } from '@/lib/utils';
 import type { ResolvedBackground } from '@/types/background';
 import type { DashboardPage } from '@/types/dashboard';
+import type { SettingsIconCorner } from '@/types/settings';
 
-/** 页码指示器两次“亮起”之间至少隔多久（毫秒）。 */
-const DOT_FLASH_INTERVAL = 200;
+import PageRail from './PageRail';
+
 /** 翻页后多久内不再接受新的滚轮翻页（毫秒）。 */
 const WHEEL_LOCK_MS = 480;
+
+/** 设置图标四个可选角的定位。 */
+const CORNER_POSITION: Record<SettingsIconCorner, string> = {
+    'top-left': 'left-4 top-4',
+    'top-right': 'right-4 top-4',
+    'bottom-left': 'bottom-4 left-4',
+    'bottom-right': 'bottom-4 right-4',
+};
 
 interface NewTabShellProps {
     pages: readonly DashboardPage[];
     index: number;
     editing: boolean;
     onIndexChange: (index: number) => void;
+    /** 页面栏底部的「添加主页」。 */
+    onAddPage: () => void;
     /** 编辑状态下点到 cell 以外的地方时调用（退出编辑）。 */
     onExitEditing: () => void;
     /** 每一页的渲染函数。Carousel 需要所有 slide 同时挂载。 */
@@ -32,11 +44,7 @@ export default function NewTabShell(props: NewTabShellProps) {
     const { settings } = useSettings();
     const { t } = useI18n();
     let wheelLocked = false;
-    let dotsTimer: number | undefined;
-    /** 页码指示器的最后一次“亮起”时间；滚轮事件一秒上百次，不必每个都重置计时器。 */
-    let dotsFlashedAt = 0;
 
-    const [dotsVisible, setDotsVisible] = createSignal(false);
     let lastIndex = props.index;
     /** 每一页自己的滚动容器，按 page id 记，页序变化时不会串。 */
     const scrollers = new Map<string, HTMLDivElement>();
@@ -78,20 +86,7 @@ export default function NewTabShell(props: NewTabShellProps) {
 
     onSettled(() => () => {
         disposeBackground?.();
-        window.clearTimeout(dotsTimer);
     });
-
-    const flashDots = () => {
-        const now = performance.now();
-        // 200ms 内重复的滚轮事件只算一次：指示器本来就要亮 1.4 秒，
-        // 每个事件都 clearTimeout + setTimeout 纯属给主线程添活。
-        if (now - dotsFlashedAt < DOT_FLASH_INTERVAL) return;
-        dotsFlashedAt = now;
-
-        setDotsVisible(true);
-        window.clearTimeout(dotsTimer);
-        dotsTimer = window.setTimeout(() => setDotsVisible(false), 1400);
-    };
 
     createEffect(
         () => props.index,
@@ -103,7 +98,6 @@ export default function NewTabShell(props: NewTabShellProps) {
             // 进入新的一页时回到顶部：和以前每次翻页都从页首开始一致。
             const scroller = scrollers.get(props.pages[index]?.id ?? '');
             if (scroller) scroller.scrollTop = 0;
-            flashDots();
         },
     );
 
@@ -124,7 +118,6 @@ export default function NewTabShell(props: NewTabShellProps) {
      */
     const handleWheel = (event: WheelEvent) => {
         if (Math.abs(event.deltaY) < 16) return;
-        flashDots();
 
         const scroller = event.currentTarget as HTMLElement | null;
         if (!scroller) return;
@@ -190,11 +183,11 @@ export default function NewTabShell(props: NewTabShellProps) {
                 />
             </div>
 
-            <div class="absolute right-4 top-4 z-40">
+            <div class={cn('absolute z-40', CORNER_POSITION[settings().settingsIconCorner])}>
                 <Button
                     variant="ghost"
                     size="icon"
-                    class="size-11 rounded-full border border-border bg-card/40 backdrop-blur-sm"
+                    class="size-11 rounded-full border border-border bg-card/40 opacity-60 backdrop-blur-sm hover:opacity-100 focus-visible:opacity-100"
                     title={t('newtab.settingsTitle')}
                     aria-label={t('newtab.openSettingsAria')}
                     onClick={openSettings}
@@ -202,6 +195,13 @@ export default function NewTabShell(props: NewTabShellProps) {
                     <Settings size={20} />
                 </Button>
             </div>
+
+            <PageRail
+                pages={props.pages}
+                index={props.index}
+                onSelect={(next) => props.onIndexChange(next)}
+                onAdd={() => props.onAddPage()}
+            />
 
             <Carousel
                 aria-label={t('newtab.home')}
@@ -236,27 +236,6 @@ export default function NewTabShell(props: NewTabShellProps) {
                 </CarouselViewport>
             </Carousel>
 
-            <Show when={settings().showPageDots && dotsVisible()}>
-                <div class="absolute inset-x-0 bottom-4 z-30 flex justify-center">
-                    <div class="flex items-center gap-2 rounded-full px-3 py-2">
-                        <For each={props.pages}>
-                            {(page, index) => (
-                                <button
-                                    class={`h-2 rounded-full transition-all duration-300 ${
-                                        index() === props.index
-                                            ? 'w-7 bg-primary'
-                                            : 'w-2 bg-foreground/25 hover:bg-foreground/40'
-                                    }`}
-                                    type="button"
-                                    aria-label={page.title}
-                                    aria-current={index() === props.index ? 'page' : undefined}
-                                    onClick={() => props.onIndexChange(index())}
-                                />
-                            )}
-                        </For>
-                    </div>
-                </div>
-            </Show>
         </main>
     );
 }

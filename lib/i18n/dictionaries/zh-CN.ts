@@ -26,6 +26,12 @@ export const zhCN = {
         settingsTitle: '设置',
         openSettingsAria: '打开设置',
 
+        rail: {
+            ariaLabel: '页面栏',
+            add: '添加主页',
+            pageName: (number: number) => `第 ${number} 页`,
+        },
+
         menu: {
             addIcon: '添加图标',
             addWidget: '添加小组件',
@@ -138,6 +144,12 @@ export const zhCN = {
             nameLabel: '你的名字',
             namePlaceholder: '朋友',
             nameHint: '留空时，新标签页和禅模式会称呼你为“朋友”。',
+            iconCardTitle: '设置图标',
+            cornerTopLeft: '左上',
+            cornerTopRight: '右上',
+            cornerBottomLeft: '左下',
+            cornerBottomRight: '右下',
+            iconHint: '设置图标停在主页的四个角之一，默认左下；平时半透明，鼠标移上去变清晰。',
         },
 
         language: {
@@ -180,11 +192,6 @@ export const zhCN = {
         },
 
         layout: {
-            alignCard: '对齐方式',
-            alignLeft: '靠左',
-            alignCenter: '居中',
-            alignRight: '靠右',
-            alignHint: '控制整行格子从左、居中还是从右开始排；最后一行没排满时最明显。',
             sizeCard: '尺寸与留白',
             cellSize: '格子大小',
             gap: '格子间距',
@@ -192,12 +199,13 @@ export const zhCN = {
             paddingTop: '顶部距离',
             cellSizeHint: '单个格子的边长；格子里的图标和标题会跟着同比例缩放。',
             gapHint: '相邻格子之间的横向、纵向距离。',
-            paddingXHint: '格子区域距离页面左右两边的距离。',
+            paddingXHint: '格子区域距离页面左右两边的距离，最小 100px。',
             paddingTopHint: '格子区域距离页面顶部的距离，也是搜索框所在那条区域的高度。',
-            pageCard: '页面',
-            showPageDots: '显示页码',
-            showPageDotsHint: '滚动或切换页面时短暂显示底部的页码指示器。',
-            showPageDotsAria: '显示页码',
+            railCard: '页面栏',
+            railLeft: '左侧',
+            railRight: '右侧',
+            railHint:
+                '页面栏停在新标签页的一侧，默认隐藏，鼠标移到这一侧时滑出；点图标切换页面，底部按钮添加主页。',
             reset: '恢复默认',
             autoSaveHint: '修改会自动保存；已经打开的新标签页会同步更新。',
         },
