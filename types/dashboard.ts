@@ -1,14 +1,5 @@
-/** 列数。 */
-export const GRID_COLUMNS = 12;
 /** 单个格子的边长（正方形，120×120）。 */
 export const GRID_CELL_SIZE = 120;
-
-export interface GridRect {
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-}
 
 /**
  * 裁剪框：一个正方形，坐标是相对图标预览框的 0–1 比例。
@@ -76,8 +67,6 @@ export interface CellBase {
     id: string;
     title: string;
     icon?: IconSource;
-    /** 占用的格子：左上角 x/y，宽高 w/h。y 不设上限，页面会随之增长。 */
-    grid: GridRect;
 }
 
 export interface LinkCell extends CellBase {
@@ -108,7 +97,6 @@ export interface DashboardData {
 export interface CellPatch {
     title?: string;
     icon?: IconSource;
-    grid?: GridRect;
     url?: string;
 }
 

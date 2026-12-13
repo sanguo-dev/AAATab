@@ -194,7 +194,6 @@ function NewTabView() {
             kind: 'link',
             title: item.title,
             url: item.url,
-            grid: { x: 0, y: 0, w: 1, h: 1 },
         });
     };
 
@@ -208,7 +207,6 @@ function NewTabView() {
             kind: 'link',
             title: draft.title,
             url: draft.url,
-            grid: { x: 0, y: 0, w: 1, h: 1 },
             ...(draft.icon ? { icon: draft.icon } : {}),
         });
         closeDrawer();

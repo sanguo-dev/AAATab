@@ -2,7 +2,6 @@ import type { JSX } from '@solidjs/web';
 import { createContext, createMemo, createSignal, onSettled, useContext } from 'solid-js';
 
 import { createDefaultDashboard } from '@/lib/dashboard/defaults';
-import { applyCellRect } from '@/lib/dashboard/grid';
 import { normalizeDashboard } from '@/lib/dashboard/normalize';
 import { dashboardItem } from '@/lib/dashboard/storage';
 import type {
@@ -10,7 +9,6 @@ import type {
     CellPatch,
     DashboardData,
     DashboardPage,
-    GridRect,
     PagePatch,
 } from '@/types/dashboard';
 
@@ -25,8 +23,6 @@ interface DashboardStore {
     setActivePage: (pageId: string) => void;
     updatePage: (pageId: string, patch: PagePatch) => void;
     updateCell: (pageId: string, cellId: string, patch: CellPatch) => void;
-    moveCell: (pageId: string, cellId: string, rect: GridRect) => void;
-    resizeCell: (pageId: string, cellId: string, rect: GridRect) => void;
     addCell: (pageId: string, cell: Cell) => void;
     removeCell: (pageId: string, cellId: string) => void;
     setCells: (pageId: string, cells: readonly Cell[]) => void;
@@ -145,14 +141,6 @@ export function DashboardProvider(props: { children: JSX.Element }) {
         );
     };
 
-    const moveCell = (pageId: string, cellId: string, rect: GridRect) => {
-        replaceCells(pageId, (cells) => applyCellRect(cells, cellId, rect));
-    };
-
-    const resizeCell = (pageId: string, cellId: string, rect: GridRect) => {
-        replaceCells(pageId, (cells) => applyCellRect(cells, cellId, rect));
-    };
-
     const addCell = (pageId: string, cell: Cell) => {
         replaceCells(pageId, (cells) =>
             cells.some((candidate) => candidate.id === cell.id) ? cells : [...cells, cell],
@@ -242,8 +230,6 @@ export function DashboardProvider(props: { children: JSX.Element }) {
         setActivePage,
         updatePage,
         updateCell,
-        moveCell,
-        resizeCell,
         addCell,
         removeCell,
         setCells,

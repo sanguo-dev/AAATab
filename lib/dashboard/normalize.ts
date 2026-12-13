@@ -12,7 +12,6 @@ import type {
 
 import { isCellKind } from './cellKinds';
 import { createDefaultDashboard } from './defaults';
-import { clampRect } from './grid';
 
 const isNumber = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value);
@@ -68,30 +67,22 @@ function normalizeIcon(value: unknown): IconSource | undefined {
     return undefined;
 }
 
-type CellBaseFields = Pick<Cell, 'id' | 'title' | 'icon' | 'grid'>;
+type CellBaseFields = Pick<Cell, 'id' | 'title' | 'icon'>;
 
 function normalizeBase(value: Record<string, unknown>): CellBaseFields | null {
     if (typeof value.id !== 'string' || typeof value.title !== 'string') return null;
-    if (!isRecord(value.grid)) return null;
 
     return {
         id: value.id,
         title: value.title,
         icon: normalizeIcon(value.icon),
-        grid: clampRect({
-            x: isNumber(value.grid.x) ? value.grid.x : 0,
-            y: isNumber(value.grid.y) ? value.grid.y : 0,
-            w: isNumber(value.grid.w) ? value.grid.w : 1,
-            h: isNumber(value.grid.h) ? value.grid.h : 1,
-        }),
     };
 }
 
 function linkCell(base: CellBaseFields, url: unknown): LinkCell | null {
     if (typeof url !== 'string') return null;
 
-    // 链接 cell 固定一格。
-    return { ...base, kind: 'link', url, grid: { ...base.grid, w: 1, h: 1 } };
+    return { ...base, kind: 'link', url };
 }
 
 function widgetCell(base: CellBaseFields, widget: unknown): WidgetCell {

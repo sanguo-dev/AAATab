@@ -15,11 +15,10 @@ function presetLink(id: string, title: string, url: string): LinkCell {
         kind: 'link',
         title,
         url,
-        grid: { x: 0, y: 0, w: 1, h: 1 },
     };
 }
 
-/** 用户点名的 7 个 + 国内常用站点，凑一排多一点（宽度不同，实际换行位置也不同）。 */
+/** 用户点名的 7 个 + 国内常用站点，按顺序铺满首屏。 */
 const PRESET_CELLS: LinkCell[] = [
     presetLink('bilibili', '哔哩哔哩', 'https://www.bilibili.com'),
     presetLink('zhihu', '知乎', 'https://www.zhihu.com'),

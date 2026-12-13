@@ -8,19 +8,30 @@ import { isLinkCell } from '@/lib/dashboard/cellKinds';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/lib/settings';
+import type { WidgetGrid } from '@/types/cells';
 import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 import type { CellAlign } from '@/types/settings';
 
 import CellContextMenu from '../cells/CellContextMenu';
 import CellView from '../cells/CellView';
+import { resolveWidget } from '../widgets';
 
-/** 对齐设置 → flex 的 justify-content。 */
+/** 对齐设置 → grid 的 justify-content。 */
 const JUSTIFY: Record<CellAlign, string> = {
-    left: 'flex-start',
+    left: 'start',
     center: 'center',
-    right: 'flex-end',
+    right: 'end',
 };
+
+/** 没有声明 grid 的组件，以及所有 link cell。 */
+const DEFAULT_GRID: WidgetGrid = { w: 1, h: 1 };
+
+/** 占几格由组件定义决定；link 永远是 1×1。 */
+function gridOf(cell: Cell): WidgetGrid {
+    if (cell.kind !== 'widget') return DEFAULT_GRID;
+    return resolveWidget(cell.widget)?.grid ?? DEFAULT_GRID;
+}
 
 interface PageGridProps {
     page: DashboardPage;
@@ -74,12 +85,13 @@ export default function PageGrid(props: PageGridProps) {
                 getLabel={(cell) => cell.title}
                 onValueChange={(cells) => props.onReorder(cells)}
                 orientation="grid"
-                class="w-full items-center"
-                style={`justify-content: ${JUSTIFY[layout().align]}; gap: ${layout().gap}px;`}
+                class="grid w-full"
+                style={`justify-content: ${JUSTIFY[layout().align]}; gap: ${layout().gap}px; grid-template-columns: repeat(auto-fit, ${layout().cellSize}px); grid-auto-rows: ${layout().cellSize}px;`}
             >
                 {(cell) => (
                     <GridCell
                         cell={cell}
+                        grid={gridOf(cell)}
                         size={layout().cellSize}
                         editing={props.editing}
                         onRemove={() => props.onRemoveCell(cell.id)}
@@ -93,7 +105,9 @@ export default function PageGrid(props: PageGridProps) {
 
 interface GridCellProps {
     cell: Cell;
-    /** 格子边长，来自主页布局设置。 */
+    /** 占几列几行：link 恒为 1×1，组件由自己的定义决定。 */
+    grid: WidgetGrid;
+    /** 单个格子的边长，只用于测量删除按钮的位置。 */
     size: number;
     editing: boolean;
     onRemove: () => void;
@@ -145,15 +159,15 @@ function GridCell(props: GridCellProps) {
     onSettled(measureAnchor);
 
     createEffect(
-        () => [props.editing, props.size],
+        () => [props.editing, props.size, props.grid.w, props.grid.h],
         () => measureAnchor(),
     );
 
     return (
         <SortableItem
             value={props.cell.id}
-            class="flex-none cursor-grab touch-none select-none data-dragging:cursor-grabbing"
-            style={`width: ${props.size}px; height: ${props.size}px;`}
+            class="cursor-grab touch-none select-none data-dragging:cursor-grabbing"
+            style={`grid-column: span ${props.grid.w}; grid-row: span ${props.grid.h};`}
             /* 图标区不参与 Carousel 的鼠标拖拽翻页，否则会和 cell 的拖拽排序抢 pointerdown。 */
             data-carousel-no-drag=""
             /* 编辑态标记：CSS 靠它让图标一起摆（见 assets/app.css 的 cell-wiggle）。 */
