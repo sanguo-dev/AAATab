@@ -22,10 +22,10 @@ import type { GlobalMenuCommand } from '@/types/menu';
 import { DashboardProvider, useDashboard } from './dashboard/useDashboard';
 import AddCellDrawer from './drawer/AddCellDrawer';
 import CustomIconPage from './drawer/CustomIconPage';
-import { GLOBAL_MENU } from './globalMenu';
+import { GLOBAL_MENU } from './layout/globalMenu';
 import NewTabShell from './layout/NewTabShell';
-import PageGrid from './PageGrid';
-import ZenMode from './ZenMode';
+import PageGrid from './pages/PageGrid';
+import ZenMode from './pages/ZenMode';
 
 const createCellId = () => `cell-${crypto.randomUUID()}`;
 

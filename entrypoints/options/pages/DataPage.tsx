@@ -17,7 +17,7 @@ import {
     parseBackup,
     writeBackup,
     type BackupErrorCode,
-} from '../backup';
+} from '../data/backup';
 import { errorMessage } from '@/lib/errors';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import type { ParsedBackup } from '@/types/backup';

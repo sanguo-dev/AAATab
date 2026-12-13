@@ -12,8 +12,8 @@ import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 import type { CellAlign } from '@/types/settings';
 
-import CellContextMenu from './cells/CellContextMenu';
-import CellView from './cells/CellView';
+import CellContextMenu from '../cells/CellContextMenu';
+import CellView from '../cells/CellView';
 
 /** 对齐设置 → flex 的 justify-content。 */
 const JUSTIFY: Record<CellAlign, string> = {
