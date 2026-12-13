@@ -111,6 +111,7 @@ function normalizePage(value: unknown): DashboardPage | null {
         id: value.id,
         title: value.title,
         icon: normalizeIcon(value.icon),
+        glyph: typeof value.glyph === 'string' ? value.glyph : undefined,
         cells: value.cells.map(normalizeCell).filter((cell): cell is Cell => cell !== null),
     };
 }

@@ -30,6 +30,22 @@ export const en: Messages = {
             ariaLabel: 'Page rail',
             add: 'Add page',
             pageName: (number: number) => `Page ${number}`,
+            addTitle: 'Add page',
+            addHint: 'Type a title, or pick an icon; picking one also sets the title to its name.',
+            titleLabel: 'Title',
+            titlePlaceholder: 'Page title',
+            iconLabel: 'Icon',
+            create: 'Add',
+        },
+
+        pageIcons: {
+            home: 'Home',
+            sites: 'Sites',
+            aiOffice: 'AI work',
+            aiTools: 'AI tools',
+            network: 'Network',
+            dev: 'Dev',
+            bookmarks: 'Bookmarks',
         },
 
         menu: {

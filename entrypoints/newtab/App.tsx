@@ -179,20 +179,12 @@ function NewTabView() {
         setActivePage(target.id);
     };
 
-    /**
-     * 页面栏底部的「+」：新建一页并切过去。
-     *
-     * 标题按「第 N 页」自动编号，跳过已有同名页面；以后有改名功能可以再改。
-     */
-    const addPageFromRail = () => {
-        const existing = pages();
-        const titles = new Set(existing.map((page) => page.title));
-        let number = existing.length + 1;
-        while (titles.has(t('newtab.rail.pageName', number))) number += 1;
-
+    /** 页面栏的新建弹窗确认后：落一页并切过去。 */
+    const addPageFromRail = (title: string, glyph?: string) => {
         const page: DashboardPage = {
             id: `page-${crypto.randomUUID()}`,
-            title: t('newtab.rail.pageName', number),
+            title,
+            ...(glyph ? { glyph } : {}),
             cells: [],
         };
 

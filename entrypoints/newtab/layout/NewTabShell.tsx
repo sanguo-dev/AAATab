@@ -32,8 +32,8 @@ interface NewTabShellProps {
     index: number;
     editing: boolean;
     onIndexChange: (index: number) => void;
-    /** 页面栏底部的「添加主页」。 */
-    onAddPage: () => void;
+    /** 页面栏的「添加主页」：标题和可选的图标 id。 */
+    onAddPage: (title: string, glyph?: string) => void;
     /** 编辑状态下点到 cell 以外的地方时调用（退出编辑）。 */
     onExitEditing: () => void;
     /** 每一页的渲染函数。Carousel 需要所有 slide 同时挂载。 */
@@ -200,7 +200,7 @@ export default function NewTabShell(props: NewTabShellProps) {
                 pages={props.pages}
                 index={props.index}
                 onSelect={(next) => props.onIndexChange(next)}
-                onAdd={() => props.onAddPage()}
+                onCreate={(title, glyph) => props.onAddPage(title, glyph)}
             />
 
             <Carousel

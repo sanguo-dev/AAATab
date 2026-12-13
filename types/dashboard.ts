@@ -85,6 +85,8 @@ export interface DashboardPage {
     id: string;
     title: string;
     icon?: IconSource;
+    /** 页面栏上的图标 id；见 `entrypoints/newtab/layout/globalMenu.ts`。 */
+    glyph?: string;
     cells: Cell[];
 }
 

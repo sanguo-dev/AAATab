@@ -30,6 +30,22 @@ export const zhCN = {
             ariaLabel: '页面栏',
             add: '添加主页',
             pageName: (number: number) => `第 ${number} 页`,
+            addTitle: '添加主页',
+            addHint: '输入标题，或点一个图标；点图标会把标题换成图标名称。',
+            titleLabel: '标题',
+            titlePlaceholder: '主页标题',
+            iconLabel: '图标',
+            create: '添加',
+        },
+
+        pageIcons: {
+            home: '主页',
+            sites: '管理网站',
+            aiOffice: 'AI办公',
+            aiTools: 'AI工具',
+            network: '网络',
+            dev: '开发',
+            bookmarks: '收藏',
         },
 
         menu: {
