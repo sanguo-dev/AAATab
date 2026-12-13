@@ -21,13 +21,9 @@ export class BackupError extends Error {
         this.code = code;
     }
 }
-/** 备份文件的格式版本。还没上线，当前就是第一版。 */
-const BACKUP_VERSION = 1;
-
 interface BackupFile {
     app: string;
     kind: string;
-    version: number;
     exportedAt: string;
     dashboard: DashboardData;
     settings?: Settings;
@@ -61,7 +57,6 @@ export async function exportDashboard(): Promise<BackupSummary> {
     const file: BackupFile = {
         app: APP_ID,
         kind: BACKUP_KIND,
-        version: BACKUP_VERSION,
         exportedAt: new Date().toISOString(),
         dashboard: data,
         settings: normalizeSettings(storedSettings),
@@ -82,7 +77,7 @@ export async function exportDashboard(): Promise<BackupSummary> {
 }
 
 /**
- * 解析备份文本。兼容两种形状：本扩展导出的包装对象，以及一个裸的
+ * 解析备份文本。接受两种形状：本扩展导出的包装对象，以及一个裸的
  * `DashboardData`（方便手工编辑或从别处拼出来）。只校验到「能归一化」为止，
  * 具体字段的容错交给 `normalizeDashboard` / `normalizeSettings`。
  */

@@ -47,10 +47,10 @@ export interface Settings {
   /** Name shown in the greeting. Empty means "朋友". */
   displayName: string;
   showPageDots: boolean;
-  /** 新标签页的背景来源；默认值见 `lib/settings.ts`。 */
+  /** 新标签页的背景来源；默认值见 `lib/settings.tsx`。 */
   background: BackgroundSource;
-  /** 主页格子区域的排版；默认值见 `lib/settings.ts`。 */
+  /** 主页格子区域的排版；默认值见 `lib/settings.tsx`。 */
   layout: LayoutSettings;
-  /** 禅模式的配置；默认值见 `lib/settings.ts`。 */
+  /** 禅模式的配置；默认值见 `lib/settings.tsx`。 */
   zen: ZenSettings;
 }

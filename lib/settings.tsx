@@ -80,7 +80,7 @@ function isBackgroundSource(value: unknown): value is BackgroundSource {
 /**
  * 把存储里读到的 layout 修成合法值。
  *
- * 老版本的 settings 里没有这个字段，用户也可能手改存储，所以缺字段、类型不对、
+ * 设置可能来自导入的备份，存储也可能被手改，所以缺字段、类型不对、
  * 超出范围都在这里兜住，渲染层可以直接信。
  */
 export function normalizeLayout(value: unknown): LayoutSettings {
@@ -160,7 +160,6 @@ export function normalizeSettings(value: unknown): Settings {
 
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 1,
 });
 
 interface SettingsStore {
@@ -187,7 +186,7 @@ export function SettingsProvider(props: { children: JSX.Element }) {
   const [ready, setReady] = createSignal(false);
 
   const apply = (value: unknown) => {
-    // 老版本的 settings 没有 layout、存储也可能被手改：读进来先修一遍。
+    // 存储可能被手改、导入的备份也可能缺字段：读进来先修一遍。
     const next = normalizeSettings(value);
     setReady(true);
 

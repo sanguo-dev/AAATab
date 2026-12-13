@@ -90,7 +90,7 @@ function normalizeBase(value: Record<string, unknown>): CellBaseFields | null {
 function linkCell(base: CellBaseFields, url: unknown): LinkCell | null {
     if (typeof url !== 'string') return null;
 
-    // 链接 cell 固定一格：丢掉旧的多格尺寸。
+    // 链接 cell 固定一格。
     return { ...base, kind: 'link', url, grid: { ...base.grid, w: 1, h: 1 } };
 }
 
@@ -125,8 +125,10 @@ function normalizePage(value: unknown): DashboardPage | null {
 }
 
 /**
- * Keeps persisted data usable after code changes. Add schema migrations here
- * before changing the shape of DashboardData.
+ * 把存储 / 导入的未知数据修成当前形状。
+ *
+ * 数据可能来自手工编辑的备份或损坏的存储，所以这里只做结构校验、补默认值、
+ * 夹取范围；认不出来的页面 / cell 直接丢弃，全部无效时回落到默认看板。
  */
 export function normalizeDashboard(value: unknown): DashboardData {
     if (!isRecord(value) || !Array.isArray(value.pages)) return createDefaultDashboard();

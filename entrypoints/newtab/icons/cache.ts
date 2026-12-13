@@ -19,7 +19,6 @@ const WEAK_TTL = 60 * 60 * 1000;
 
 const cacheItem = storage.defineItem<Record<string, IconCacheEntry>>('local:icon-candidates', {
     fallback: {},
-    version: 1,
 });
 
 let entries: Record<string, IconCacheEntry> | null = null;

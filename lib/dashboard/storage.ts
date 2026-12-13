@@ -17,5 +17,4 @@ import { createDefaultDashboard } from './defaults';
 export const dashboardItem = storage.defineItem<DashboardData>('local:dashboard', {
     init: () => createDefaultDashboard(),
     fallback: createDefaultDashboard(),
-    version: 1,
 });

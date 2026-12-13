@@ -40,7 +40,6 @@ interface BingDailyCache {
 
 const bingDaily = storage.defineItem<BingDailyCache | null>('local:bing-daily', {
     fallback: null,
-    version: 1,
 });
 
 async function loadBingDaily(market: string | undefined): Promise<BingImage | undefined> {
