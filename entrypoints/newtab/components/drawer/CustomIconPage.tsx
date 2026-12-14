@@ -14,7 +14,7 @@ import type { CustomIconDraft } from '@/types/drawer';
 import type { IconCandidate } from '@/types/icons';
 
 import { IconImage, readableTextColor } from '../cells/CellIcon';
-import { resolveIconCandidates } from '../icons/resolve';
+import { resolveIconCandidates } from '../../utils/icons/resolve';
 import IconCropDialog from './IconCropDialog';
 
 type IconTab = 'online' | 'solid' | 'upload';
@@ -362,4 +362,3 @@ export default function CustomIconPage(props: CustomIconPageProps) {
         </div>
     );
 }
-

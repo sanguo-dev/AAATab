@@ -8,7 +8,7 @@ import { useI18n, type MessageKey } from '@/lib/i18n';
 import { GRID_CELL_SIZE } from '@/types/dashboard';
 import type { CatalogItem } from '@/types/drawer';
 import CellIcon from '../cells/CellIcon';
-import { ALL_ITEMS, CATEGORIES, FAVORITE_ITEMS } from './catalog';
+import { ALL_ITEMS, CATEGORIES, FAVORITE_ITEMS } from '../../utils/catalog';
 
 const ALL_TAB = 'all';
 const FAVORITE_TAB = 'favorite';

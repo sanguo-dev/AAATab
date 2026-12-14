@@ -18,7 +18,7 @@ import { useSettings } from '@/lib/settings';
 import { cn } from '@/lib/utils';
 import type { DashboardPage } from '@/types/dashboard';
 
-import { PAGE_ICON_BY_GLYPH, PAGE_ICON_OPTIONS } from './globalMenu';
+import { PAGE_ICON_BY_GLYPH, PAGE_ICON_OPTIONS } from '../utils/globalMenu';
 
 /** 从窗口边缘算起的唤醒宽度（px）。 */
 const WAKE_ZONE = 24;

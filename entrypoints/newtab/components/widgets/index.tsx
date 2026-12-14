@@ -1,7 +1,7 @@
 import { useI18n } from '@/lib/i18n';
 import type { WidgetCell as WidgetCellData } from '@/types/dashboard';
 
-import { resolveWidget } from './registry';
+import { resolveWidget } from '../../utils/registry';
 
 /**
  * widgets 目录的入口（原 WidgetCell）：按 widget id 找到系统小组件并渲染。

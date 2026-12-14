@@ -5,7 +5,7 @@ const CELL_KINDS: readonly CellKind[] = ['link', 'widget'];
 
 /**
  * 系统内置小组件。加一个 id 之后，还要在
- * `entrypoints/newtab/widgets/registry.ts` 的注册表里给它一个组件。
+ * `entrypoints/newtab/utils/registry.ts` 的注册表里给它一个组件。
  */
 export const SYSTEM_WIDGET_IDS = ['clock'] as const;
 

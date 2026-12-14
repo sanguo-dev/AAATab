@@ -4,9 +4,9 @@ import yangUrl from '@/assets/yang.png';
 import { parseWebUrl } from '@/lib/net';
 import type { IconSource, IconTransform } from '@/types/dashboard';
 
-import { peekIconCandidates } from '../icons/cache';
-import { resolveIconCandidates } from '../icons/resolve';
-import { siteRoot } from '../icons/url';
+import { peekIconCandidates } from '../../utils/icons/cache';
+import { resolveIconCandidates } from '../../utils/icons/resolve';
+import { siteRoot } from '../../utils/icons/url';
 
 export interface CellIconProps {
     /** 没指定时：cell 有地址就按 favicon 处理，否则留空占位。 */

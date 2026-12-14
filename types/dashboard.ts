@@ -55,8 +55,9 @@ export type IconSource =
  * - `link`：一个链接，图标 + 标题，另有"当前页/新标签打开"；
  * - `widget`：系统提供的小组件，由 `widget` id 决定渲染什么，目前只有时间。
  *
- * 具体的 id 列表和渲染实现分别放在 `lib/dashboard/cellKinds.ts` 和
- * `entrypoints/newtab/cells/` 的注册表里；这里只定义存下来的形状。
+ * 具体的 id 列表和渲染实现分别放在 `lib/dashboard/cellKinds.ts`、
+ * `entrypoints/newtab/components/cells/` 和 `entrypoints/newtab/utils/registry.ts`；
+ * 这里只定义存下来的形状。
  */
 export type CellKind = 'link' | 'widget';
 
@@ -85,7 +86,7 @@ export interface DashboardPage {
     id: string;
     title: string;
     icon?: IconSource;
-    /** 页面栏上的图标 id；见 `entrypoints/newtab/layout/globalMenu.ts`。 */
+    /** 页面栏上的图标 id；见 `entrypoints/newtab/utils/globalMenu.ts`。 */
     glyph?: string;
     cells: Cell[];
 }

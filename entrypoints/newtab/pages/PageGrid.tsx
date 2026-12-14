@@ -12,9 +12,9 @@ import type { WidgetGrid } from '@/types/cells';
 import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 
-import CellView from '../cells';
-import CellContextMenu from '../cells/CellContextMenu';
-import { resolveWidget } from '../widgets/registry';
+import CellView from '../components/cells';
+import CellContextMenu from '../components/cells/CellContextMenu';
+import { resolveWidget } from '../utils/registry';
 
 /** 没有声明 grid 的组件，以及所有 link cell。 */
 const DEFAULT_GRID: WidgetGrid = { w: 1, h: 1 };
