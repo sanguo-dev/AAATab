@@ -1,4 +1,3 @@
-import { LayoutGrid } from '@lucide/solid';
 import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 
 import {
@@ -7,27 +6,17 @@ import {
     ContextMenuItem,
     ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import {
-    Drawer,
-    DrawerContent,
-    DrawerHeader,
-    DrawerTitle,
-} from '@/components/ui/drawer';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { SettingsProvider, useSettings } from '@/lib/settings';
-import type { Cell, CellPatch, DashboardPage } from '@/types/dashboard';
-import type { CatalogItem, CustomIconDraft } from '@/types/drawer';
+import type { DashboardPage } from '@/types/dashboard';
 import type { GlobalMenuCommand } from '@/types/menu';
 
-import { DashboardProvider, useDashboard } from './dashboard/useDashboard';
-import AddCellDrawer from './drawer/AddCellDrawer';
-import CustomIconPage from './drawer/CustomIconPage';
+import { DashboardProvider, useDashboard } from './dashboard/DashboardProvider';
+import CellDrawer, { useCellDrawer } from './drawer';
 import { GLOBAL_MENU } from './layout/globalMenu';
 import NewTabShell from './layout/NewTabShell';
 import PageGrid from './pages/PageGrid';
 import ZenMode from './pages/ZenMode';
-
-const createCellId = () => `cell-${crypto.randomUUID()}`;
 
 export default function App() {
     return (
@@ -42,12 +31,12 @@ export default function App() {
 }
 
 function NewTabView() {
-    const { data, setActivePage, addPage, addCell, updateCell, removeCell, setCells } =
-        useDashboard();
+    const { data, setActivePage, addPage, removeCell, setCells } = useDashboard();
     const { settings, ready } = useSettings();
     const { t } = useI18n();
     const [editing, setEditing] = createSignal(false);
     const [zenOpen, setZenOpen] = createSignal(false);
+    const drawer = useCellDrawer();
 
     createEffect(
         () => t('newtab.title'),
@@ -55,15 +44,6 @@ function NewTabView() {
             document.title = title;
         },
     );
-
-    /**
-     * 抽屉由这一层持有：
-     * - `add`：全局右键「添加图标」进来，还没有 cell；
-     * - `custom`：抽屉里点「自定义」进来的二级页面；
-     * - `edit`：cell 右键「编辑图标」进来，带着那个 cell。
-     */
-    const [drawerMode, setDrawerMode] = createSignal<'add' | 'custom' | 'edit' | null>(null);
-    const [drawerCell, setDrawerCell] = createSignal<Cell | null>(null);
 
     /**
      * 「默认启动」只在设置读回来后应用一次：之后用户按 Esc 关掉禅模式，
@@ -86,9 +66,9 @@ function NewTabView() {
      * 任何指针 / 键盘 / 滚轮 / 触摸操作都会把计时重置。
      */
     createEffect(
-        () => [settings().zen.idleSeconds, zenOpen(), editing(), drawerMode()] as const,
-        ([seconds, open, isEditing, drawer]) => {
-            if (seconds <= 0 || open || isEditing || drawer !== null) return;
+        () => [settings().zen.idleSeconds, zenOpen(), editing(), drawer.isOpen()] as const,
+        ([seconds, open, isEditing, drawerOpen]) => {
+            if (seconds <= 0 || open || isEditing || drawerOpen) return;
 
             let timer = 0;
             const reset = () => {
@@ -121,57 +101,11 @@ function NewTabView() {
         },
     );
 
-    const openAdd = () => {
-        setDrawerCell(null);
-        setDrawerMode('add');
-    };
-
-    const openCustom = () => {
-        setDrawerCell(null);
-        setDrawerMode('custom');
-    };
-
-    /** 二级页面的「返回」：一律回到一级页面，并清掉编辑目标。 */
-    const backToCatalog = () => {
-        setDrawerCell(null);
-        setDrawerMode('add');
-    };
-
-    const openEdit = (cell: Cell) => {
-        setDrawerCell(cell);
-        setDrawerMode('edit');
-    };
-
-    const closeDrawer = () => {
-        setDrawerMode(null);
-        setDrawerCell(null);
-    };
-
-    /**
-     * 换页时关掉抽屉，避免停在上一个页面的 cell 上。
-     *
-     * 必须自己判断"页号真的变了"：这个 effect 的 compute 依赖 `data()`，
-     * 而添加 / 删除 cell 同样会改 `data()`，回调也会跟着重跑。少了这个判断，
-     * 从抽屉里加一个图标就会把抽屉自己关掉。
-     */
-    let lastPageId = data().activePageId;
-    createEffect(
-        () => data().activePageId,
-        () => {
-            const pageId = data().activePageId;
-            if (pageId === lastPageId) return;
-
-            lastPageId = pageId;
-            closeDrawer();
-        },
-    );
-
-    /** 页 / 页号 / 当前页都是同一份数据的派生值，包成 memo 免得每次访问都重新 find。 */
+    /** 页列表和当前页号都是派生值，包成 memo 免得每次访问都重新 find。 */
     const pages = createMemo(() => data().pages);
     const index = createMemo(() =>
         Math.max(0, pages().findIndex((page) => page.id === data().activePageId)),
     );
-    const page = createMemo(() => pages()[index()]);
 
     const changePage = (next: number) => {
         const target = pages()[next];
@@ -192,58 +126,10 @@ function NewTabView() {
         setActivePage(page.id);
     };
 
-    /** 删 cell：如果抽屉正开着这个 cell，一起关掉，别留一个已经不存在的对象。 */
-    const removeCellAndDrawer = (pageId: string, cellId: string) => {
-        if (drawerCell()?.id === cellId) closeDrawer();
-        removeCell(pageId, cellId);
-    };
-
-    /** 从抽屉里点一个图标：作为 link cell 加到当前页。 */
-    const addLinkCell = (item: CatalogItem) => {
-        const target = page();
-        if (!target) return;
-
-        addCell(target.id, {
-            id: createCellId(),
-            kind: 'link',
-            title: item.title,
-            url: item.url,
-        });
-    };
-
-    /** 「自定义添加」完成：新建一个带图标 / 纯色的 link cell。 */
-    const addCustomCell = (draft: CustomIconDraft) => {
-        const target = page();
-        if (!target || !draft.url) return;
-
-        addCell(target.id, {
-            id: createCellId(),
-            kind: 'link',
-            title: draft.title,
-            url: draft.url,
-            ...(draft.icon ? { icon: draft.icon } : {}),
-        });
-        closeDrawer();
-    };
-
-    /** 「编辑图标」完成：改标题 / 图标；链接 cell 顺带改地址。 */
-    const saveCellIcon = (draft: CustomIconDraft) => {
-        const cell = drawerCell();
-        const target = page();
-        if (!cell || !target) return;
-
-        const patch: CellPatch = { title: draft.title };
-        if (draft.icon) patch.icon = draft.icon;
-        if (cell.kind === 'link' && draft.url) patch.url = draft.url;
-
-        updateCell(target.id, cell.id, patch);
-        closeDrawer();
-    };
-
     const runCommand = (command: GlobalMenuCommand) => {
         switch (command) {
             case 'add-icon':
-                openAdd();
+                drawer.openAdd();
                 return;
             case 'edit-home':
                 setEditing(true);
@@ -276,8 +162,8 @@ function NewTabView() {
                                 page={page()}
                                 editing={editing()}
                                 onReorder={(cells) => setCells(page().id, cells)}
-                                onRemoveCell={(cellId) => removeCellAndDrawer(page().id, cellId)}
-                                onEditIcon={openEdit}
+                                onRemoveCell={(cellId) => removeCell(page().id, cellId)}
+                                onEditIcon={drawer.openEdit}
                             />
                         )}
                     />
@@ -296,53 +182,7 @@ function NewTabView() {
                 </ContextMenuContent>
             </ContextMenu>
 
-            <Drawer
-                side="right"
-                open={drawerMode() !== null}
-                onOpenChange={(open) => {
-                    if (!open) closeDrawer();
-                }}
-            >
-                <DrawerContent class="h-dvh max-h-dvh w-96 bg-background">
-                    <DrawerHeader class={drawerMode() === 'add' ? 'pb-2' : 'sr-only'}>
-                        <DrawerTitle class="flex items-center gap-2">
-                            {/* 28px 的占位和二级页面的返回键同宽，两个页面的标题才能对齐。 */}
-                            <span class="grid size-7 place-items-center">
-                                <LayoutGrid size={16} class="text-muted-foreground" />
-                            </span>
-                            <span>{drawerMode() === 'edit' ? t('newtab.drawer.editTitle') : t('newtab.drawer.addTitle')}</span>
-                        </DrawerTitle>
-                    </DrawerHeader>
-
-                    <Show when={drawerMode() === 'add'}>
-                        <AddCellDrawer onAddLink={addLinkCell} onCustom={openCustom} />
-                    </Show>
-
-                    <Show when={drawerMode() === 'custom'}>
-                        <CustomIconPage mode="add" onBack={backToCatalog} onSubmit={addCustomCell} />
-                    </Show>
-
-                    <Show when={drawerMode() === 'edit'}>
-                        <Show
-                            when={drawerCell()}
-                            fallback={
-                                <div class="min-h-0 flex-1 p-4 text-sm text-muted-foreground">
-                                    {t('newtab.drawer.missingCell')}
-                                </div>
-                            }
-                        >
-                            {(cell) => (
-                                <CustomIconPage
-                                    mode="edit"
-                                    cell={cell()}
-                                    onBack={backToCatalog}
-                                    onSubmit={saveCellIcon}
-                                />
-                            )}
-                        </Show>
-                    </Show>
-                </DrawerContent>
-            </Drawer>
+            <CellDrawer drawer={drawer} />
 
             <Show when={zenOpen()}>
                 <ZenMode onExit={() => setZenOpen(false)} />

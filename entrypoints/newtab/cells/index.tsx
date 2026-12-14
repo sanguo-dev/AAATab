@@ -1,7 +1,7 @@
 import type { Cell } from '@/types/dashboard';
 
+import WidgetCell from '../widgets';
 import LinkCell from './LinkCell';
-import WidgetCell from './WidgetCell';
 
 /**
  * 两种 cell 的唯一分发点：

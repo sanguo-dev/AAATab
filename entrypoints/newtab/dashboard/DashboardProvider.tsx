@@ -33,6 +33,7 @@ interface DashboardStore {
 
 const DashboardContext = createContext<DashboardStore>();
 
+/** 新标签页看板的状态与持久化；`useDashboard` 从它提供的 context 读取。 */
 export function DashboardProvider(props: { children: JSX.Element }) {
     let current = createDefaultDashboard();
     const [data, setData] = createSignal<DashboardData>(current);

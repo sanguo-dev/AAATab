@@ -1,10 +1,10 @@
 import { useI18n } from '@/lib/i18n';
 import type { WidgetCell as WidgetCellData } from '@/types/dashboard';
 
-import { resolveWidget } from '../widgets';
+import { resolveWidget } from './registry';
 
 /**
- * widget 类 cell：只负责按 widget id 找到系统小组件并渲染。
+ * widgets 目录的入口（原 WidgetCell）：按 widget id 找到系统小组件并渲染。
  * 未知 id 渲染占位，数据不会因为少一个实现而消失。
  */
 export default function WidgetCell(props: { cell: WidgetCellData }) {
