@@ -9,7 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
 import { clampIconCrop, clampIconScale } from '@/lib/utils';
 import {
     ICON_CROP_MIN,

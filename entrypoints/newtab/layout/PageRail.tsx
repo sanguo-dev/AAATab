@@ -13,8 +13,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useI18n } from '@/lib/i18n';
-import { useSettings } from '@/lib/settings';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import { useSettings } from '@/lib/SettingsProvider';
 import { cn } from '@/lib/utils';
 import type { DashboardPage } from '@/types/dashboard';
 

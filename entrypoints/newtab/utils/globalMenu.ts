@@ -9,7 +9,7 @@ import {
     type LucideIcon,
 } from '@lucide/solid';
 
-import type { MessageKey } from '@/lib/i18n';
+import type { MessageKey } from '@/lib/i18n/messages';
 import type { GlobalMenuCommand } from '@/types/menu';
 
 interface GlobalMenuEntry {

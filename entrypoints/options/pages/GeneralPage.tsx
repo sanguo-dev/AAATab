@@ -5,8 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useI18n, type MessageKey } from '@/lib/i18n';
-import { SETTINGS_ICON_CORNERS, useSettings } from '@/lib/settings';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
+import { useSettings } from '@/lib/SettingsProvider';
+import { SETTINGS_ICON_CORNERS } from '@/lib/settings';
 import type { SettingsIconCorner } from '@/types/settings';
 
 /** 每个角对应的文案；顺序沿用 `SETTINGS_ICON_CORNERS`。 */

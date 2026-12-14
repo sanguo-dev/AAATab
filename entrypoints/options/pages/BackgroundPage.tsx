@@ -6,10 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { resolveBackground } from '@/lib/background';
-import { useI18n, type MessageKey } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
 import { BACKGROUND_COLORS } from '@/lib/palette';
 import { parseWebUrl } from '@/lib/net';
-import { useSettings } from '@/lib/settings';
+import { useSettings } from '@/lib/SettingsProvider';
 import {
     MAX_UPLOAD_BYTES,
     pruneUploads,

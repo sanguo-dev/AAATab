@@ -17,9 +17,10 @@ import {
     parseBackup,
     writeBackup,
     type BackupErrorCode,
-} from '../data/backup';
+} from '../utils/backup';
 import { errorMessage } from '@/lib/utils';
-import { useI18n, type MessageKey } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
 import type { ParsedBackup } from '@/types/backup';
 
 const BACKUP_ERROR_KEYS: Record<BackupErrorCode, MessageKey> = {

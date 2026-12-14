@@ -1,7 +1,8 @@
 import { Show, createMemo, createSignal, onSettled } from 'solid-js';
 
-import { useI18n, type MessageKey } from '@/lib/i18n';
-import { useSettings } from '@/lib/settings';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
+import { useSettings } from '@/lib/SettingsProvider';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 

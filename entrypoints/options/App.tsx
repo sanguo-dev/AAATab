@@ -1,5 +1,5 @@
-import { I18nProvider } from '@/lib/i18n';
-import { SettingsProvider } from '@/lib/settings';
+import { I18nProvider } from '@/lib/i18n/I18nProvider';
+import { SettingsProvider } from '@/lib/SettingsProvider';
 
 import OptionsShell, { type SettingsTab } from './layout/OptionsShell';
 import { Router } from './router';

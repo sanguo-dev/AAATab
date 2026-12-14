@@ -2,8 +2,8 @@ import { ExternalLink, Settings, Sparkles } from '@lucide/solid';
 import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
-import { I18nProvider, useI18n } from '@/lib/i18n';
-import { SettingsProvider } from '@/lib/settings';
+import { I18nProvider, useI18n } from '@/lib/i18n/I18nProvider';
+import { SettingsProvider } from '@/lib/SettingsProvider';
 
 export default function App() {
     return (

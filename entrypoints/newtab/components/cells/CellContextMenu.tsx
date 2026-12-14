@@ -7,7 +7,8 @@ import {
     ContextMenuItem,
     ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import { useI18n, type MessageKey } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
 import type { Cell, CellKind } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 

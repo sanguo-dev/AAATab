@@ -3,8 +3,8 @@ import { For } from 'solid-js';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useI18n } from '@/lib/i18n';
-import { useSettings } from '@/lib/settings';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import { useSettings } from '@/lib/SettingsProvider';
 
 export default function LanguagePage() {
     const { settings } = useSettings();

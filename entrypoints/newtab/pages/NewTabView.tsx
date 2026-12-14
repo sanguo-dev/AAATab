@@ -6,13 +6,14 @@ import {
     ContextMenuItem,
     ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import { useI18n } from '@/lib/i18n';
-import { useSettings } from '@/lib/settings';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import { useSettings } from '@/lib/SettingsProvider';
 import type { DashboardPage } from '@/types/dashboard';
 import type { GlobalMenuCommand } from '@/types/menu';
 
-import { DashboardProvider, useDashboard } from '../components/dashboard/DashboardProvider';
-import CellDrawer, { useCellDrawer } from '../components/drawer';
+import { DashboardProvider, useDashboard } from '../provider/DashboardProvider';
+import CellDrawer from '../components/drawer';
+import { useCellDrawer } from '../components/drawer/useCellDrawer';
 import NewTabShell from '../layout/NewTabShell';
 import { GLOBAL_MENU } from '../utils/globalMenu';
 import PageGrid from './PageGrid';

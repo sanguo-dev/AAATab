@@ -5,14 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useI18n, type MessageKey } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
 import {
     DEFAULT_SETTINGS,
     LAYOUT_LIMITS,
     PAGE_RAIL_SIDES,
     type LayoutNumberKey,
 } from '@/lib/settings';
-import { useSettings } from '@/lib/settings';
+import { useSettings } from '@/lib/SettingsProvider';
 import type { LayoutSettings, PageRailSide } from '@/types/settings';
 
 const RAIL_SIDE_LABELS: Record<PageRailSide, MessageKey> = {

@@ -16,5 +16,5 @@
 - `@ui-sdk/solid` 与 `@ui-sdk/core` 必须保持同一版本 `0.1.0-beta.17`，升级时一起改。
 - `components/` 只放 `ui/`（solid-ui 源码）和跨页面通用的 `layout/`；页面专用组件放对应 `entrypoints/<page>/components/`，页面放 `entrypoints/<page>/pages/`，页面布局外壳放 `entrypoints/<page>/layout/`。
 - `entrypoints/` 放各页面的入口文件（`main.tsx`、`App.tsx`、`index.html`）、路由与页面（`pages/`）、布局外壳（`layout/`）、页面专用组件（`components/`）和页面专用纯 TS 工具（`utils/`）。
-- 共享代码放 `lib/`（如 `lib/settings.tsx`、`lib/utils.ts`），共享类型放 `types/`；页面专用的纯 TS 工具放该页面的 `entrypoints/<page>/utils/`。
-- 只服务单个页面的逻辑放对应 `entrypoints/<page>/`：UI 组件放 `components/`，纯 TS 放 `utils/`；例如 dashboard 的 store 在 `entrypoints/newtab/components/dashboard/`，只有被两个及以上页面用到的才上提到 `lib/`。
+- 共享代码放 `lib/`（如 `lib/settings.ts`、`lib/SettingsProvider.tsx`、`lib/utils.ts`），共享类型放 `types/`；页面专用的纯 TS 工具放该页面的 `entrypoints/<page>/utils/`。
+- 只服务单个页面的逻辑放对应 `entrypoints/<page>/`：UI 组件放 `components/`，provider 放 `provider/`，layout 放 `layout/`，页面放 `pages/`，纯 TS 放 `utils/`；例如 dashboard 的 store 在 `entrypoints/newtab/provider/`，只有被两个及以上页面用到的才上提到 `lib/`。

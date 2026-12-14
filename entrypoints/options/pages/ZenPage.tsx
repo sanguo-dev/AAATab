@@ -3,9 +3,10 @@ import { Clock3, Eye, Moon } from '@lucide/solid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { useI18n, type MessageKey } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
+import { useSettings } from '@/lib/SettingsProvider';
 import { ZEN_IDLE_LIMIT } from '@/lib/settings';
-import { useSettings } from '@/lib/settings';
 
 const cardTitle =
     'flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground';

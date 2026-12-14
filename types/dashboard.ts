@@ -56,7 +56,7 @@ export type IconSource =
  * - `widget`：系统提供的小组件，由 `widget` id 决定渲染什么，目前只有时间。
  *
  * 具体的 id 列表和渲染实现分别放在 `lib/dashboard/cellKinds.ts`、
- * `entrypoints/newtab/components/cells/` 和 `entrypoints/newtab/utils/registry.ts`；
+ * `entrypoints/newtab/components/cells/` 和 `entrypoints/newtab/components/widgets/registry.ts`；
  * 这里只定义存下来的形状。
  */
 export type CellKind = 'link' | 'widget';

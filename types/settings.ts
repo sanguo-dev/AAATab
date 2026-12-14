@@ -51,10 +51,10 @@ export interface Settings {
   settingsIconCorner: SettingsIconCorner;
   /** 页面栏停在哪一侧；默认右侧。 */
   pageRailSide: PageRailSide;
-  /** 新标签页的背景来源；默认值见 `lib/settings.tsx`。 */
+  /** 新标签页的背景来源；默认值见 `lib/settings.ts`。 */
   background: BackgroundSource;
-  /** 主页格子区域的排版；默认值见 `lib/settings.tsx`。 */
+  /** 主页格子区域的排版；默认值见 `lib/settings.ts`。 */
   layout: LayoutSettings;
-  /** 禅模式的配置；默认值见 `lib/settings.tsx`。 */
+  /** 禅模式的配置；默认值见 `lib/settings.ts`。 */
   zen: ZenSettings;
 }

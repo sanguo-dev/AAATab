@@ -4,7 +4,8 @@ import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, createSignal } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
-import { useI18n, type MessageKey } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
 
 export interface SettingsTab {
     path: string;

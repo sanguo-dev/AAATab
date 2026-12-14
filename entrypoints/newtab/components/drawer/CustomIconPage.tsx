@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
 import { ACCENT_COLORS } from '@/lib/palette';
 import { parseWebUrl } from '@/lib/net';
 import { cn } from '@/lib/utils';

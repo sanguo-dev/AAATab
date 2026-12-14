@@ -5,16 +5,16 @@ import { browser } from 'wxt/browser';
 import { Button } from '@/components/ui/button';
 import { Sortable, SortableItem } from '@/components/ui/sortable';
 import { isLinkCell } from '@/lib/dashboard/cellKinds';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/I18nProvider';
 import { cn } from '@/lib/utils';
-import { useSettings } from '@/lib/settings';
+import { useSettings } from '@/lib/SettingsProvider';
 import type { WidgetGrid } from '@/types/cells';
 import { type Cell, type DashboardPage } from '@/types/dashboard';
 import type { CellMenuCommand } from '@/types/menu';
 
 import CellView from '../components/cells';
 import CellContextMenu from '../components/cells/CellContextMenu';
-import { resolveWidget } from '../utils/registry';
+import { resolveWidget } from '../components/widgets/registry';
 
 /** 没有声明 grid 的组件，以及所有 link cell。 */
 const DEFAULT_GRID: WidgetGrid = { w: 1, h: 1 };
