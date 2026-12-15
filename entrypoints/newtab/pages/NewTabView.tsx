@@ -11,12 +11,12 @@ import { useSettings } from '@/lib/SettingsProvider';
 import type { DashboardPage } from '@/types/dashboard';
 import type { GlobalMenuCommand } from '@/types/menu';
 
-import { DashboardProvider, useDashboard } from '../provider/DashboardProvider';
 import CellDrawer from '../components/drawer';
 import { useCellDrawer } from '../components/drawer/useCellDrawer';
 import NewTabShell from '../layout/NewTabShell';
+import PageGrid from '../layout/PageGrid';
+import { DashboardProvider, useDashboard } from '../provider/DashboardProvider';
 import { GLOBAL_MENU } from '../utils/globalMenu';
-import PageGrid from './PageGrid';
 import ZenMode from './ZenMode';
 
 export default function NewTabView() {
