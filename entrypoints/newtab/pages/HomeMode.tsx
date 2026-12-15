@@ -1,4 +1,4 @@
-import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
+import { For, createEffect, createMemo, createSignal } from 'solid-js';
 
 import {
     ContextMenu,
@@ -17,22 +17,25 @@ import NewTabShell from '../layout/NewTabShell';
 import PageGrid from '../layout/PageGrid';
 import { DashboardProvider, useDashboard } from '../provider/DashboardProvider';
 import { GLOBAL_MENU } from '../utils/globalMenu';
-import ZenMode from './ZenMode';
 
-export default function NewTabView() {
+interface HomeModeProps {
+    zenOpen: boolean;
+    onOpenZen: () => void;
+}
+
+export default function HomeMode(props: HomeModeProps) {
     return (
         <DashboardProvider>
-            <NewTabViewContent />
+            <HomeModeContent zenOpen={props.zenOpen} onOpenZen={props.onOpenZen} />
         </DashboardProvider>
     );
 }
 
-function NewTabViewContent() {
+function HomeModeContent(props: HomeModeProps) {
     const { data, setActivePage, addPage, removeCell, setCells } = useDashboard();
     const { settings, ready } = useSettings();
     const { t } = useI18n();
     const [editing, setEditing] = createSignal(false);
-    const [zenOpen, setZenOpen] = createSignal(false);
     const drawer = useCellDrawer();
 
     createEffect(
@@ -52,7 +55,7 @@ function NewTabViewContent() {
         (isReady) => {
             if (zenDefaultApplied || !isReady) return;
             zenDefaultApplied = true;
-            if (settings().zen.defaultOn) setZenOpen(true);
+            if (settings().zen.defaultOn) props.onOpenZen();
         },
     );
 
@@ -63,7 +66,7 @@ function NewTabViewContent() {
      * 任何指针 / 键盘 / 滚轮 / 触摸操作都会把计时重置。
      */
     createEffect(
-        () => [settings().zen.idleSeconds, zenOpen(), editing(), drawer.isOpen()] as const,
+        () => [settings().zen.idleSeconds, props.zenOpen, editing(), drawer.isOpen()] as const,
         ([seconds, open, isEditing, drawerOpen]) => {
             if (seconds <= 0 || open || isEditing || drawerOpen) return;
 
@@ -72,7 +75,7 @@ function NewTabViewContent() {
                 window.clearTimeout(timer);
                 timer = window.setTimeout(() => {
                     // 标签页在后台时不算「主页不操作」，回到前台再重新计时。
-                    if (document.visibilityState === 'visible') setZenOpen(true);
+                    if (document.visibilityState === 'visible') props.onOpenZen();
                 }, seconds * 1000);
             };
             const onVisibility = () => {
@@ -132,7 +135,7 @@ function NewTabViewContent() {
                 setEditing(true);
                 return;
             case 'zen-mode':
-                setZenOpen(true);
+                props.onOpenZen();
                 return;
             // 还没实现，菜单里是灰的。
             case 'add-widget':
@@ -180,10 +183,6 @@ function NewTabViewContent() {
             </ContextMenu>
 
             <CellDrawer drawer={drawer} />
-
-            <Show when={zenOpen()}>
-                <ZenMode onExit={() => setZenOpen(false)} />
-            </Show>
         </>
     );
 }
