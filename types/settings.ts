@@ -53,6 +53,8 @@ export interface Settings {
   pageRailSide: PageRailSide;
   /** 新标签页的背景来源；默认值见 `lib/settings.ts`。 */
   background: BackgroundSource;
+  /** 设置页的背景来源；和 `background` 一样独立设置，默认值见 `lib/settings.ts`。 */
+  optionsBackground: BackgroundSource;
   /** 主页格子区域的排版；默认值见 `lib/settings.ts`。 */
   layout: LayoutSettings;
   /** 禅模式的配置；默认值见 `lib/settings.ts`。 */

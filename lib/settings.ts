@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   settingsIconCorner: 'bottom-left',
   pageRailSide: 'right',
   background: { kind: 'default' },
+  optionsBackground: { kind: 'default' },
   layout: {
     cellSize: 120,
     gap: 12,
@@ -170,6 +171,9 @@ export function normalizeSettings(value: unknown): Settings {
     background: isBackgroundSource(raw.background)
       ? raw.background
       : DEFAULT_SETTINGS.background,
+    optionsBackground: isBackgroundSource(raw.optionsBackground)
+      ? raw.optionsBackground
+      : DEFAULT_SETTINGS.optionsBackground,
     layout: normalizeLayout(raw.layout),
     zen: normalizeZen(raw.zen),
   };

@@ -182,6 +182,7 @@ export const en: Messages = {
 
         background: {
             cardTitle: 'New tab background',
+            optionsCardTitle: 'Settings page background',
             tabs: {
                 default: 'Default',
                 solid: 'Solid',
@@ -191,7 +192,7 @@ export const en: Messages = {
             },
             defaultHint: 'Keep the built-in dark gradient background; nothing is overlaid.',
             solidAria: (color: string) => `Background color ${color}`,
-            solidHint: 'The selected color fills the entire new tab page; cells and the search box sit on top.',
+            solidHint: 'The selected color fills the entire page; content sits on top.',
             bingLoading: "Fetching today's Bing wallpaper…",
             bingUnavailable: "Can't load the Bing wallpaper right now. Try again later.",
             bingHint:
@@ -265,7 +266,7 @@ export const en: Messages = {
             export: 'Export backup',
             import: 'Import backup',
             includes:
-                "Backups include pages, icons, and settings (greeting, switches, background, layout, Zen mode). Uploaded background images aren't in the JSON; re-upload them after switching devices.",
+                "Backups include pages, icons, and settings (greeting, switches, new tab and settings page backgrounds, layout, Zen mode). Uploaded background images aren't in the JSON; re-upload them after switching devices.",
             exported: (pages: number, cells: number) =>
                 `Exported ${count(pages, 'page', 'pages')} and ${count(cells, 'icon', 'icons')}, plus settings.`,
             importFailed: 'Import failed',

@@ -3,7 +3,7 @@
  *
  * 图片是二进制，塞不进 `storage.local` 的 JSON（还会被 base64 撑大三分之一），
  * 所以单独放在 IndexedDB 里；设置里只留一个 `ref`，渲染时读成 `blob:` 地址。
- * 目前只有新标签页背景在用，以后图标上传也走这里。
+ * 目前新标签页背景和设置页背景各有一个槽位，以后图标上传也走这里。
  */
 
 import type { UploadHandle } from '@/types/uploads';
@@ -116,7 +116,7 @@ export async function readUpload(ref: string): Promise<UploadHandle | undefined>
     return createBlobUrl(record.blob);
 }
 
-/** 只留下 `keep` 里的图片；背景只有一个槽位，换新图时把旧图清掉。 */
+/** 只留下 `keep` 里的图片；两个背景槽位换新图时，把不再被引用的旧图清掉。 */
 export async function pruneUploads(keep: readonly string[]): Promise<void> {
     const keys = await run<IDBValidKey[]>('readonly', (store) => store.getAllKeys());
     const kept = new Set(keep);

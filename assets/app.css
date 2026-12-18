@@ -148,6 +148,43 @@
 }
 
 /*
+ * 背景切换：新旧两层同时在场，各做淡入 / 淡出。
+ * 时长由组件通过 `--background-fade-ms` 传入，和上一张 blob: 地址的释放时间一致。
+ */
+@keyframes background-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes background-fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+.background-fade-in {
+    animation: background-fade-in var(--background-fade-ms, 500ms) ease both;
+}
+
+.background-fade-out {
+    animation: background-fade-out var(--background-fade-ms, 500ms) ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .background-fade-in,
+    .background-fade-out {
+        animation: none;
+    }
+}
+
+/*
  * 编辑态：图标（时钟是时间文字）绕自己的中心左右摆，删除按钮跟着一起摆。
  *
  * 图标和按钮是两个元素（按钮不能放进拖拽区，否则 pointerdown 会被拖拽库

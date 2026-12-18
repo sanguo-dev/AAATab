@@ -10,8 +10,9 @@ import { createBlobUrl, readUpload } from './uploads';
  *
  * - 必应每日一图走 `HPImageArchive.aspx`，这是必应首页在用的接口，没有公开文档，
  *   但多年没变过；它的结果按 6 小时缓存，接口偶尔挂了就退回上一次的图。
- * - 远程图片下载一次放进 Cache Storage，离线时也能显示；同时只保留当前这张，
- *   避免换图之后旧图一直占着空间。
+ * - 远程图片下载一次放进 Cache Storage，离线时也能显示；每个背景槽位各用一份
+ *   缓存，只保留当前这张，避免换图之后旧图一直占着空间，也不会把另一页的背景
+ *   从缓存里清掉。
  */
 
 const BING_HOST = 'https://www.bing.com';
@@ -22,6 +23,10 @@ const FETCH_TIMEOUT = 8000;
 /** 必应每天换一次图，6 小时刷新一次足够，也不至于频繁请求。 */
 const BING_TTL = 6 * 60 * 60 * 1000;
 const IMAGE_CACHE = 'aaatab-background';
+
+/** 两个背景槽位各自的图片缓存名，互相清理不到对方。 */
+export const NEWTAB_BACKGROUND_CACHE = IMAGE_CACHE;
+export const OPTIONS_BACKGROUND_CACHE = `${IMAGE_CACHE}-options`;
 
 interface BingImage {
     startdate: string;
@@ -86,11 +91,11 @@ async function pruneImageCache(cache: Cache, keep: string): Promise<void> {
  * 远程图片 → 本地 `blob:` 地址。第一次下载后放进 Cache Storage，之后离线也能用。
  * 下载失败就退回远程地址，让浏览器自己的 HTTP 缓存去碰运气。
  */
-async function cacheImage(remote: string): Promise<ResolvedBackground> {
+async function cacheImage(remote: string, cacheName: string): Promise<ResolvedBackground> {
     if (typeof caches === 'undefined') return { url: remote };
 
     try {
-        const cache = await caches.open(IMAGE_CACHE);
+        const cache = await caches.open(cacheName);
         const hit = await cache.match(remote);
         if (hit) return createBlobUrl(await hit.blob());
 
@@ -124,7 +129,10 @@ async function cacheImage(remote: string): Promise<ResolvedBackground> {
  * 解析背景来源。纯色给 `color`，图片来源给 `url`（`blob:` 时附带 `dispose`），
  * 两者都没有表示"用默认背景"。
  */
-export async function resolveBackground(source: BackgroundSource): Promise<ResolvedBackground> {
+export async function resolveBackground(
+    source: BackgroundSource,
+    cacheName: string = NEWTAB_BACKGROUND_CACHE,
+): Promise<ResolvedBackground> {
     switch (source.kind) {
         case 'default':
             return {};
@@ -143,7 +151,7 @@ export async function resolveBackground(source: BackgroundSource): Promise<Resol
 
             const remote = image.url.startsWith('http') ? image.url : `${BING_HOST}${image.url}`;
             return {
-                ...(await cacheImage(remote)),
+                ...(await cacheImage(remote, cacheName)),
                 ...(image.title ? { title: image.title } : {}),
                 ...(image.copyright ? { copyright: image.copyright } : {}),
                 ...(image.copyrightlink ? { sourceUrl: image.copyrightlink } : {}),
@@ -152,7 +160,7 @@ export async function resolveBackground(source: BackgroundSource): Promise<Resol
 
         case 'url': {
             const remote = parseWebUrl(source.url);
-            return remote ? cacheImage(remote.href) : {};
+            return remote ? cacheImage(remote.href, cacheName) : {};
         }
     }
 }

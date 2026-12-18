@@ -1,16 +1,16 @@
 import { Settings } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { For, Show, createEffect, createSignal, onSettled, type Accessor } from 'solid-js';
+import { For, createEffect, type Accessor } from 'solid-js';
 import { browser } from 'wxt/browser';
 
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselViewport } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
-import { resolveBackground } from '@/lib/background';
+import Background from '@/components/layout/Background';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { useSettings } from '@/lib/SettingsProvider';
+import { useResolvedBackground } from '@/lib/useResolvedBackground';
 import { cn } from '@/lib/utils';
-import type { ResolvedBackground } from '@/types/background';
 import type { DashboardPage } from '@/types/dashboard';
 import type { SettingsIconCorner } from '@/types/settings';
 
@@ -49,44 +49,7 @@ export default function NewTabShell(props: NewTabShellProps) {
     /** 每一页自己的滚动容器，按 page id 记，页序变化时不会串。 */
     const scrollers = new Map<string, HTMLDivElement>();
 
-    /**
-     * 背景解析是异步的（必应要联网、上传图要读 IndexedDB），用一个代号丢掉过期结果，
-     * 换背景时顺便释放上一个是 `blob:` 的地址。
-     */
-    const [background, setBackground] = createSignal<ResolvedBackground>();
-    let backgroundGeneration = 0;
-    let disposeBackground: (() => void) | undefined;
-
-    const refreshBackground = () => {
-        const id = ++backgroundGeneration;
-
-        void resolveBackground(settings().background)
-            .then((next) => {
-                if (id !== backgroundGeneration) {
-                    next.dispose?.();
-                    return;
-                }
-                disposeBackground?.();
-                disposeBackground = next.dispose;
-                setBackground(next);
-            })
-            .catch(() => {
-                if (id === backgroundGeneration) setBackground(undefined);
-            });
-    };
-
-    createEffect(
-        () => settings().background,
-        () => refreshBackground(),
-    );
-
-    /** 有图片或纯色时就不再画默认的渐变底；两者都没有才是"默认背景"。 */
-    const hasImage = () => !!background()?.url;
-    const solidColor = () => background()?.color;
-
-    onSettled(() => () => {
-        disposeBackground?.();
-    });
+    const { background, previous } = useResolvedBackground(() => settings().background);
 
     createEffect(
         () => props.index,
@@ -146,26 +109,7 @@ export default function NewTabShell(props: NewTabShellProps) {
                 if (props.editing) props.onExitEditing();
             }}
         >
-            <Show when={hasImage()}>
-                <div
-                    class="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
-                    style={`background-image: url("${background()!.url}")`}
-                    aria-hidden="true"
-                />
-                <div class="pointer-events-none absolute inset-0 bg-background/55" aria-hidden="true" />
-            </Show>
-
-            <Show when={solidColor()}>
-                <div
-                    class="pointer-events-none absolute inset-0"
-                    style={`background: ${solidColor()}`}
-                    aria-hidden="true"
-                />
-            </Show>
-
-            <Show when={!hasImage() && !solidColor()}>
-                <div class="tab-surface pointer-events-none absolute inset-0" aria-hidden="true" />
-            </Show>
+            <Background background={background()} previous={previous()} dim />
 
             {/*
              * 搜索框固定在这一条里、垂直居中：条的高度就是「顶部距离」，

@@ -180,6 +180,7 @@ export const zhCN = {
 
         background: {
             cardTitle: '新标签页背景',
+            optionsCardTitle: '设置页背景',
             tabs: {
                 default: '默认',
                 solid: '纯色',
@@ -189,7 +190,7 @@ export const zhCN = {
             },
             defaultHint: '沿用内置的深色渐变背景，不做任何覆盖。',
             solidAria: (color: string) => `背景色 ${color}`,
-            solidHint: '选中的颜色会铺满整个新标签页，cell 和搜索框浮在上面。',
+            solidHint: '选中的颜色会铺满整个页面，内容浮在上面。',
             bingLoading: '正在取今天的必应壁纸…',
             bingUnavailable: '暂时取不到必应壁纸，稍后再试',
             bingHint: '每天自动换成必应首页的每日一图。图片下载一次后本地也留一份，断网时仍能显示。',
@@ -257,7 +258,7 @@ export const zhCN = {
             export: '导出备份',
             import: '导入备份',
             includes:
-                '备份包含页面、图标和设置（问候语、开关、背景、主页布局、禅模式）。上传的背景图片本体不在 JSON 里，换设备后需要重新上传。',
+                '备份包含页面、图标和设置（问候语、开关、新标签页与设置页背景、主页布局、禅模式）。上传的背景图片本体不在 JSON 里，换设备后需要重新上传。',
             exported: (pages: number, cells: number) => `已导出 ${pages} 页、${cells} 个图标和设置。`,
             importFailed: '导入失败',
             exportFailed: '导出失败',
